@@ -11,7 +11,8 @@ import { join } from 'node:path'
 // Runtime.evaluate" (fila 25 integration). Every check and waitFor below keeps its own condition and budget.
 export const cdpCommandTimeoutMs = 20000
 
-export async function openBrowser(base) {
+// Fila 27: older suites test the room, not the first-visit guide, so it starts as already seen unless { guide: true }.
+export async function openBrowser(base, { guide = false } = {}) {
   const chromePath = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
   const profile = await mkdtemp(join(tmpdir(), 'drf-showcase-'))
   const chrome = spawn(chromePath, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
@@ -49,6 +50,7 @@ export async function openBrowser(base) {
     const target = await command('Target.createTarget', { url: 'about:blank' }, false)
     sessionId = (await command('Target.attachToTarget', { targetId: target.targetId, flatten: true }, false)).sessionId
     await command('Runtime.enable'); await command('Page.enable'); await command('Log.enable'); await command('Network.enable')
+    if (!guide) await command('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage.setItem('drf-engineering.guide.v1', 'seen') } catch {}" })
     const evaluate = async expression => {
       const result = await command('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
       if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text)

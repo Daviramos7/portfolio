@@ -83,6 +83,8 @@ async function runBrowser(disableWebGL) {
     await command('Runtime.enable')
     await command('Page.enable')
     await command('Network.enable')
+    // Fila 27: the first-visit guide is covered by tests/guide-27.test.mjs; here it starts as already seen.
+    await command('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage.setItem('drf-engineering.guide.v1', 'seen') } catch {}" })
     const evaluate = async expression => {
       const result = await command('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }).catch(error => { throw new Error(error.message + ': ' + expression) })
       if (result.exceptionDetails) throw new Error(result.exceptionDetails.text + ': ' + expression)
@@ -115,6 +117,14 @@ async function runBrowser(disableWebGL) {
     }
     const ready = () => waitFor('document.querySelector("[data-scene-root]")?.dataset.sceneStatus === "ready" && !!document.querySelector("canvas")?.dataset.sceneCameraSeq')
     const zone = id => waitFor('document.querySelector("[data-scene-root]")?.dataset.sceneZone === ' + JSON.stringify(id) + ' && !!document.querySelector(".drf-zone-nav [aria-current]")?.textContent')
+    // Fila 27: with storage blocked the guide shows on every load; it must close cleanly and leave the room usable.
+    const dismissGuide = async () => {
+      for (let i = 0; i < 20; i++) {
+        if (await evaluate('!!document.querySelector(".drf-guide-dialog")')) { await click('.drf-guide-close'); await waitFor('!document.querySelector(".drf-guide-dialog")'); return true }
+        await new Promise(done => setTimeout(done, 100))
+      }
+      return false
+    }
     const noOverflow = () => evaluate('document.documentElement.scrollWidth <= innerWidth')
     const click = selector => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()')
     const snapshot = async (name, canvasOnly = false, viewportOnly = false) => {
@@ -361,6 +371,7 @@ async function runBrowser(disableWebGL) {
         await viewport(width, 844, true, 3)
         await load('/?lang=en&mode=immersive#garage')
         await ready()
+        assert.equal(await dismissGuide(), true, 'Blocked storage still shows the first-visit guide and it closes')
         assert.equal(await fullStage(), true)
         assert.equal(await noOverflow(), true)
         // D11 (M16): low renders at DPR 1.5 on a 3x device and may only fall back to 1 under sustained load.
@@ -418,6 +429,7 @@ async function runBrowser(disableWebGL) {
       checks.push('Mobile 390/320: full viewport, touch, low DPR, blocked storage, readable panels, both modes')
       await load('/?lang=en&mode=immersive#driver-profile/atleta-hibrido')
       await ready()
+      await dismissGuide()
       await inspect()
       await waitFor('document.querySelector("#drf-reading-title")?.textContent.includes("Atleta")')
       assert.equal(await evaluate('location.hash'), '#driver-profile/atleta-hibrido')

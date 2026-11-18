@@ -56,6 +56,7 @@ try {
   sessionId = (await command('Target.attachToTarget', { targetId: target.targetId, flatten: true }, false)).sessionId
   await command('Runtime.enable')
   await command('Page.enable'); await command('Log.enable'); await command('Network.enable')
+  await command('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage.setItem('drf-engineering.guide.v1', 'seen') } catch {}" }) // fila 27: guide tested in guide-27
   const evaluate = async expression => {
     const result = await command('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text)
