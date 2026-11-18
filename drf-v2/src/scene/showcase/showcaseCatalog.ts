@@ -36,7 +36,7 @@ export const showcaseItems: readonly ShowcaseItem[] = [
   { id: 'chuteira-em-pe', name: t('Chuteira 7', 'Boot 7'), caption: t('Número específico de um jogador.', 'A very specific player’s number.'), source: model('chuteira-em-pe') },
   { id: 'chuteira-caida', name: t('Chuteira com fita', 'Taped boot'), caption: t('Acho que ficou claro quem é kkkkkk', 'I think it’s pretty clear who it is hahaha'), source: model('chuteira-caida') },
   { id: 'vaso-esp32', name: t('Vaso com ESP32', 'ESP32 planter'), caption: t('Um vaso com placa: a horta inteligente em miniatura.', 'A planter with a board: the smart garden in miniature.'), source: model('vaso-esp32') },
-  { id: 'cinto-ferramentas', name: t('Cinto de ferramentas', 'Tool belt'), caption: t('Ingresso do melhor herói de todos. Mas eu também assisti o filme do herói alien 7 vezes no cinema.', 'A ticket for the best hero of all time. But I also watched the alien hero’s movie 7 times at the cinema.'), source: model('cinto-ferramentas') },
+  { id: 'cinto-ferramentas', name: t('Cinto de ferramentas', 'Tool belt'), caption: t('Ingresso do melhor herói de todos. Mas eu também assisti o filme do herói alien 7 vezes no cinema.', 'A ticket for the best hero of all time. But I also watched the alien hero’s movie 7 times in theaters.'), source: model('cinto-ferramentas') },
   { id: 'cachecol', name: t('Cachecol', 'Scarf'), caption: t('Tricolor, sem escudo nem nome, no guarda-corpo.', 'Three colours, no crest or name, on the guard rail.'), source: { kind: 'scarf' } },
 ]
 

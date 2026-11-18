@@ -9,6 +9,7 @@ import { useCompactHud } from '../hooks/ui/useCompactHud.ts'
 import { closeDetailsOnEscape } from './detailsEscape.ts'
 import { CollectionButton, ShowcaseOverlay } from './ShowcaseOverlay.tsx'
 import './showcase.css'
+import { FirstVisitGuide, GuideButton } from './FirstVisitGuide.tsx'
 
 type Props = PortfolioShellProps & {
   program: Project | undefined
@@ -57,6 +58,7 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
 
   return <>
     <ShowcaseOverlay state={state} />
+    <FirstVisitGuide state={state} />
     <header className="drf-hud-header">
       <div className="drf-hud-brand">
         <span className="drf-hud-mark" aria-hidden="true">DRF<span>/</span></span>
@@ -67,12 +69,14 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
         <div className="drf-hud-menu-panel">
           {localeGroup}
           <CollectionButton state={state} />
+          <GuideButton state={state} inline />
           <EnvironmentControls state={state} actions={actions} inline />
         </div>
       </details> : <EnvironmentControls state={state} actions={actions} />}
       <div className="drf-hud-tools">
         {!compact && localeGroup}
         {!compact && <CollectionButton state={state} />}
+        {!compact && <GuideButton state={state} />}
         <button type="button" className="drf-recruiter-switch" onClick={() => actions.setMode('recruiter')} aria-label={t.cvLabel}>
           <BookOpen size={16} aria-hidden="true" /><span>Recruiter</span>
         </button>

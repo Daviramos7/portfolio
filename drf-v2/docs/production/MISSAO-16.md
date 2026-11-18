@@ -620,3 +620,19 @@ partida da cena segura a thread principal numa tarefa de 4,2–4,3 s (1440, `lon
 `C:\Users\davir\OneDrive\Documentos\GitHub\portfolio\.agent-grid\screenshots\mission-16\fila26-posicoes\`.
 
 Aprovação do Davi: pendente
+
+## Fila 27 — tutorial de primeira visita + texto do cinto (18/11)
+
+Guia curto de 4 passos (Cinco estações · Programas · Objetos e Coleção · Atalhos), PT/EN, em
+`src\features\FirstVisitGuide.tsx` + `firstVisitGuide.ts` (textos e armazenamento) + `firstVisitGuide.css`. Abre só
+na primeira visita, um quadro depois da cena ficar pronta (sem WebGL fica só o aviso de fallback), só no modo imersivo
+(o Recruiter Mode não monta o HUD) e nunca com a leitura aberta. Marca `drf-engineering.guide.v1 = seen` ao abrir;
+com storage bloqueado mostra uma vez por página e segue. ✕ no topo, Pular, Anterior/Próximo/Começar, Esc, clique fora;
+`role="dialog"`, `aria-modal`, `aria-label`, foco preso e devolvido. Reabre pelo botão "?" na barra (desktop) e por
+"Como navegar" no Menu (≤ 480 px). Animação de entrada só sem movimento reduzido. Não toca câmera, áudio nem posições.
+Cinto, EN: "7 times in theaters." Harnesses antigos marcam o guia como visto (ele aparecia na "primeira visita" deles
+e engolia o clique real do mouse no `editorial-ui`); o smoke cobre o caso de storage bloqueado. Lint e build ok;
+**144/144 em série duas vezes seguidas**; smoke exit 0. Prints:
+`C:\Users\davir\OneDrive\Documentos\GitHub\portfolio\.agent-grid\screenshots\mission-16\fila27-tutorial\`.
+
+Aprovação do Davi: pendente
