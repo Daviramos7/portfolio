@@ -14,6 +14,9 @@
 .drf-workstation-heading .drf-program-evidence { margin-top: 6px; padding-top: 6px; }
 .drf-workstation-body { padding-top: 16px; }
 .drf-case-tab-list { margin-bottom: 16px; }
+/* Sticky tabs must cover the scroll container's padding-top, or content shows through the gap above them. */
+.drf-case-tab-list { top: -16px; }
+.drf-workstation[data-station=telemetry] .drf-case-tab-list { top: 0; }
 .drf-ui[data-view-mode=recruiter] .drf-intro { padding-block: 24px; gap: 16px; }
 .drf-ui[data-view-mode=recruiter] .drf-intro h1 { font-size: clamp(3rem,6vw,5rem); margin-block: 12px 16px; }
 .drf-ui[data-view-mode=recruiter] .drf-status-strip { padding-block: 12px; }
@@ -34,7 +37,7 @@
   .drf-ui .drf-workstation-heading { padding: 10px 12px; }
   .drf-workstation-body { padding: 12px; }
   .drf-case-tab-list button { min-height: 44px; padding-block: 4px; }
-  .drf-case-tab-list { margin-bottom: 12px; }
+  .drf-case-tab-list { margin-bottom: 12px; top: -12px; }
   .drf-case-tab-list button > span { display: none; }
   .drf-workstation-body .drf-project-detail { gap: 12px; }
   .drf-workstation-body .drf-lead { font-size: 1rem; line-height: 1.5; }
