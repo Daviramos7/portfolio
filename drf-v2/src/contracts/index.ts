@@ -35,7 +35,9 @@ export type ContentMedia = Readonly<{
 export type Project = Readonly<{
   id: ProjectId
   title: Localized
+  subtitle: Localized | null
   summary: Localized
+  highlights: readonly Localized[] // Short feature lines from the owner's text; empty when none were written.
   problem: Localized | null
   contribution: Localized | null
   decisions: readonly Localized[]
@@ -44,6 +46,8 @@ export type Project = Readonly<{
   contentStatus: 'reviewed' | 'pending-evidence'
   productStatus: Localized | null
   limitations: readonly Localized[]
+  notice: Localized | null // Owner-mandated disclaimer shown with the links (e.g. not investment advice).
+  recruiterBrief: readonly Localized[] // When set, Recruiter Mode shows these lines + links instead of the full case.
   evidenceIds: readonly string[]
   mediaIds: readonly string[]
   metricIds: readonly string[]

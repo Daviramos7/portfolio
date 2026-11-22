@@ -636,3 +636,19 @@ e engolia o clique real do mouse no `editorial-ui`); o smoke cobre o caso de sto
 `C:\Users\davir\OneDrive\Documentos\GitHub\portfolio\.agent-grid\screenshots\mission-16\fila27-tutorial\`.
 
 Aprovação do Davi: pendente
+
+## Fila 28 — portfólio alinhado com o GitHub de 19/11 (22/11)
+
+Orçamento com os números de 18/11 (12 consultas; 97,1% Gemini e 100% no 7B em 35 perguntas; limites com o texto
+novo inteiro). Card novo `mushmc-bedwars-etl` em 2º, só com o README público (clone local em `702a505`; o README não
+publica números, o card não traz nenhum). `task-manager` e `guess-the-pokemon` saíram, com updates e auditorias
+(`audit-task`, `audit-pokemon`); grep sem nenhum dos 9 repos privados em `src\`, `index.html` e testes. Stock Data
+Pipeline v2 com o texto do doc do Davi (22/11): subtítulo, destaques, números com "medido em 22/11/2026", stack nova,
+aviso de não recomendação e formato curto no Recruiter (3 linhas + links). Saíram `stock-calculation-100k`,
+`audit-stock` e `stock-readme`; evidência nova `stock-v2-readme`. Contrato do projeto ganhou `subtitle`,
+`highlights`, `notice` e `recruiterBrief` (vazios por padrão). Atleta Híbrido: evidências apontam para `main`.
+Sem imagem do Stock (`img/app-gold.png` não baixada: rede negada nesta rodada). URL de demo do Stock mantida, sem
+confirmar se abre o app v2. Lint e build ok; **149/149 em série duas vezes seguidas**; smoke exit 0. Prints:
+`C:\Users\davir\OneDrive\Documentos\GitHub\portfolio\.agent-grid\screenshots\mission-16\fila28-github\`.
+
+Aprovação do Davi: pendente

@@ -49,7 +49,9 @@ export function ProjectDetail({ project, content, locale, section = 'all', quali
   return <div className="drf-project-detail">
     {overview && <>
     {qualification && <p className="drf-tag">{project.contentStatus === 'pending-evidence' ? t.pending : t.reviewed}</p>}
+    {project.subtitle && <p className="drf-code drf-project-subtitle">{project.subtitle[locale]}</p>}
     <p className="drf-lead">{project.summary[locale]}</p>
+    {project.highlights.length > 0 && <><h4>{t.highlights}</h4><ul className="drf-text-list drf-project-highlights">{project.highlights.map((item, i) => <li key={i}>{item[locale]}</li>)}</ul></>}
     {project.technologies.length > 0 && <div className="drf-case-stack"><h4>{t.stack}</h4><ul className="drf-chips">{project.technologies.map(tech => <li key={tech}>{tech}</li>)}</ul></div>}
     {(project.problem || project.contribution || project.productStatus) && <dl className="drf-facts">
       {project.problem && <div><dt>{t.problem}</dt><dd>{project.problem[locale]}</dd></div>}
@@ -69,11 +71,29 @@ export function ProjectDetail({ project, content, locale, section = 'all', quali
     </>}
     {overview && <>
     {media.map(item => <figure key={item.id}><img src={item.src} alt={item.alt[locale]} loading="lazy" /><figcaption>{item.credit[locale]} · {item.licenseRef}</figcaption></figure>)}
+    <ProjectLinks project={project} locale={locale} />
+    </>}
+  </div>
+}
+
+export function ProjectLinks({ project, locale }: { project: Project; locale: Locale }) {
+  const t = uiLabels(locale)
+  return <>
     <div className="drf-links">
       {project.repositoryUrl && <a href={project.repositoryUrl} target="_blank" rel="noopener noreferrer">{t.repository} ↗</a>}
       {project.demoUrl && <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">{t.demo} ↗</a>}
     </div>
     {project.demoUrl && <p className="drf-muted"><small>{t.demoNotice}</small></p>}
-    </>}
+    {project.notice && <p className="drf-muted drf-project-notice"><small>{project.notice[locale]}</small></p>}
+  </>
+}
+
+// Short Recruiter format written by the owner: a lead line, the remaining lines as a list, then links.
+export function RecruiterBrief({ project, locale }: { project: Project; locale: Locale }) {
+  const [lead, ...rest] = project.recruiterBrief
+  return <div className="drf-project-detail drf-recruiter-brief">
+    {lead && <p className="drf-lead">{lead[locale]}</p>}
+    {rest.length > 0 && <ul className="drf-text-list">{rest.map((line, i) => <li key={i}>{line[locale]}</li>)}</ul>}
+    <ProjectLinks project={project} locale={locale} />
   </div>
 }
