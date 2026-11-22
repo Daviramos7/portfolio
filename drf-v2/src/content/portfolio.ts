@@ -7,6 +7,8 @@ const checkedAt = '2026-10-08'
 const evidence = (id: string, label: Localized, publicUrl: string | null, revision: string | null): Evidence =>
   ({ id, label, publicUrl, revision, checkedAt })
 const project = (entry: Pick<Project, 'id' | 'title' | 'summary' | 'technologies'> & Partial<Project>): Project => ({
+  subtitle: null,
+  highlights: [],
   problem: null,
   contribution: null,
   decisions: [],
@@ -14,6 +16,8 @@ const project = (entry: Pick<Project, 'id' | 'title' | 'summary' | 'technologies
   contentStatus: 'reviewed',
   productStatus: null,
   limitations: [],
+  notice: null,
+  recruiterBrief: [],
   evidenceIds: ['portfolio-v1'],
   mediaIds: [],
   metricIds: [],
@@ -65,14 +69,14 @@ const baselineContent: PortfolioContent = {
         'Budget data is public, but answering "how much property tax was collected?" means downloading 86 MB CSVs and understanding the budget classification. An LLM alone makes these numbers up.',
       ),
       decisions: [text(
-        'PySpark e dbt transformam 132 mil registros num modelo dimensional com 86 testes de dados. Uma API FastAPI expõe 10 consultas, e um agente com tool calling responde em português. Um verificador fora do LLM confere se cada número citado veio da API.',
-        'PySpark and dbt turn 132k records into a dimensional model with 86 data tests. A FastAPI service exposes 10 queries, and a tool-calling agent answers in Portuguese. A checker outside the LLM verifies that every number cited came from the API.',
+        'PySpark e dbt transformam 132 mil registros num modelo dimensional com 86 testes de dados. Uma API FastAPI expõe 12 consultas, e um agente com tool calling responde em português. Um verificador fora do LLM confere se cada número citado veio da API.',
+        'PySpark and dbt turn 132k records into a dimensional model with 86 data tests. A FastAPI service exposes 12 queries, and a tool-calling agent answers in Portuguese. A checker outside the LLM verifies that every number cited came from the API.',
       ), text(
         'Começou como um notebook PySpark de auditoria das despesas de 2023 (repositório analise-despesas-recife-pyspark) e evoluiu para pipeline, API e agente.',
         'It started as a PySpark notebook auditing 2023 spending (repository analise-despesas-recife-pyspark) and evolved into a pipeline, an API and an agent.',
       )],
       results: [
-        text('100% de acerto com Gemini e 96,7% com um modelo local de 7B, em 30 perguntas com gabarito em SQL, sem nenhum número inventado', '100% accuracy with Gemini and 96.7% with a local 7B model, on 30 questions with SQL ground truth and zero made-up numbers'),
+        text('97,1% de acerto com Gemini e 100% com um modelo local de 7B, em 35 perguntas com gabarito em SQL, sem nenhum número inventado', '97.1% accuracy with Gemini and 100% with a local 7B model, on 35 questions with SQL ground truth and zero made-up numbers'),
         text('Evals que pegaram um bug na API e uma regressão de 90% para 76,7%, ambos corrigidos e documentados', 'Evals that caught an API bug and a regression from 90% to 76.7%, both fixed and documented'),
         text('Online em planos gratuitos, com usuário de banco de privilégio mínimo; uma consulta que estourava o limite de 2 min em produção passou a rodar em 2,7 s', 'Deployed on free tiers with a least-privilege database user; a query that hit the 2-minute timeout in production now runs in 2.7 s'),
       ],
@@ -84,8 +88,41 @@ const baselineContent: PortfolioContent = {
       relatedZones: ['garage', 'strategy-room'],
       // The dossier's indicator table qualifies both accuracy figures as single runs; keep that caveat visible.
       limitations: [text(
-        'Números atuais vêm de 1 rodada por modelo na versão final da API: Gemini 3.5 Flash-Lite 100% e qwen2.5:7b 96,7% (93,3% sem o guardrail). Os 30 casos foram escritos por mim e várias correções vieram depois de ver o erro, então não é uma medida de confiabilidade geral. Evals do Gemini com 3 repetições ainda não rodados.',
-        'Current figures come from 1 run per model on the final API: Gemini 3.5 Flash-Lite 100% and qwen2.5:7b 96.7% (93.3% without the guardrail). The 30 cases were written by me and several fixes came after seeing the failures, so this is not a general reliability measure. Gemini evals with 3 repetitions have not been run yet.',
+        'Números atuais de 1 rodada por modelo na versão final da API: Gemini 3.5 Flash-Lite 97,1% e qwen2.5:7b 100% (97,1% sem o guardrail). Os 35 casos foram escritos por mim e várias correções vieram depois de ver o erro, então não é uma medida de confiabilidade geral. Evals com 3 repetições ainda não rodados.',
+        'Current figures come from 1 run per model on the final API: Gemini 3.5 Flash-Lite 97.1% and qwen2.5:7b 100% (97.1% without the guardrail). I wrote the 35 cases and several fixes came after seeing failures, so this is not a general reliability measure. Evals with 3 repetitions have not been run yet.',
+      )],
+    }),
+    // Second highlight. Text comes only from the public README (PT; EN is a faithful translation), read from the
+    // local clone at 702a505. The README publishes no figures, so the card states none.
+    project({
+      id: 'mushmc-bedwars-etl',
+      title: text('MushMC BedWars ETL', 'MushMC BedWars ETL'),
+      summary: text(
+        'Pipeline ETL ponta a ponta que transforma logs brutos de partidas de BedWars do servidor MushMC (Minecraft 1.8.9) em tabelas analíticas, CSV e gráficos gerados automaticamente.',
+        'End-to-end ETL pipeline that turns raw BedWars match logs from the MushMC server (Minecraft 1.8.9) into analytical tables, CSV and automatically generated charts.',
+      ),
+      problem: text(
+        'Os logs das partidas são texto não estruturado em Windows-1252, e um mesmo arquivo pode acumular várias partidas. Compras, kills, mortes e camas destruídas precisam ser extraídas e separadas por partida antes de qualquer análise.',
+        'Match logs are unstructured Windows-1252 text, and a single file can hold several matches. Purchases, kills, deaths and destroyed beds have to be extracted and split by match before any analysis.',
+      ),
+      decisions: [text(
+        'Normalização de Windows-1252 para UTF-8 em Python antes da ingestão no Spark, evitando caracteres corrompidos; expressões regulares classificam mensagens de economia, PvP, objetivos e sistema.',
+        'Windows-1252 to UTF-8 normalization in Python before Spark ingestion, avoiding corrupted characters; regular expressions classify economy, PvP, objective and system messages.',
+      ), text(
+        'Window Functions com soma cumulativa criam o match_id que separa as partidas de um mesmo arquivo; as agregações analíticas rodam em PySpark.',
+        'Window Functions with a cumulative sum create the match_id that splits the matches in one file; analytical aggregations run in PySpark.',
+      ), text(
+        'A exportação final é feita com Pandas depois do processamento no Spark, para contornar no Windows as limitações do Hadoop e do winutils.exe; gráficos PNG com Matplotlib e Seaborn.',
+        'The final export uses Pandas after Spark processing, to work around Hadoop and winutils.exe limitations on Windows; PNG charts with Matplotlib and Seaborn.',
+      )],
+      technologies: ['Python', 'PySpark', 'Spark SQL', 'Pandas', 'Regex', 'Matplotlib', 'Seaborn'],
+      productStatus: text('Pipeline local, executado por linha de comando', 'Local pipeline, run from the command line'),
+      repositoryUrl: `${github}/Mushmc-bedwars-etl`,
+      evidenceIds: ['mushmc-readme'],
+      relatedZones: ['garage', 'strategy-room'],
+      limitations: [text(
+        'Processa um arquivo latest.log por execução, com o jogador principal definido numa constante do código. Logs podem conter nomes de jogadores, então arquivos novos precisam de revisão antes de publicar. O README não publica métricas de desempenho.',
+        'It processes one latest.log file per run, with the main player set in a code constant. Logs can contain player names, so new files need review before publishing. The README publishes no performance metrics.',
       )],
     }),
     project({
@@ -131,15 +168,57 @@ const baselineContent: PortfolioContent = {
       evidenceIds: ['horta-user-brief'],
       limitations: [text('Material específico ainda não verificado. Funcionalidades, implantação, tipos de sensores e resultados permanecem não confirmados.', 'Project-specific materials have not yet been verified. Features, deployment, sensor types, and results remain unconfirmed.')],
     }),
+    // v2 text from the owner's doc "stock_data_pipeline v2 — Portfólio DRF (PT/EN)" of 2026-11-22, summarized
+    // without new claims. Do not write that it runs daily until the owner confirms the scheduled run.
     project({
       id: 'stock-data-pipeline',
-      title: text('Pipeline de Dados de Ações', 'Stock Data Pipeline'),
-      summary: text('Dashboard de análise de ações com filtros por ativo e período, indicadores técnicos, gráficos interativos e tabela de dados.', 'Stock analysis dashboard with asset and period filters, technical indicators, interactive charts and a data table.'),
-      technologies: ['Python', 'Pandas', 'NumPy', 'ETL', 'Streamlit', 'Plotly'],
+      title: text('Stock Data Pipeline', 'Stock Data Pipeline'),
+      subtitle: text('Pipeline diário de cotações B3/EUA', 'Daily B3/US market data pipeline'),
+      summary: text(
+        'Do dado bruto ao dashboard: camadas bronze/silver/gold, dbt, orquestração diária e alertas automáticos, a custo zero.',
+        'From raw data to dashboard: bronze/silver/gold layers, dbt, daily orchestration and automated alerts, at zero cost.',
+      ),
+      highlights: [
+        text('Carga incremental e idempotente', 'Incremental, idempotent loads'),
+        text('Calendário de pregões e testes de qualidade', 'Trading calendar and data quality tests'),
+        text('Alertas via GitHub Issues', 'Alerts as GitHub Issues'),
+      ],
+      problem: text(
+        'O projeto era um dashboard Streamlit que baixava as cotações do Yahoo Finance toda vez que alguém abria a página, sem histórico guardado, sem testes e sem forma de saber se o dado estava certo. A descrição dizia "em tempo real", e não era.',
+        'The project was a Streamlit dashboard that fetched Yahoo Finance quotes every time someone opened the page, with no stored history, no tests and no way to tell whether the data was right. The description said "real time", and it was not.',
+      ),
+      decisions: [text(
+        'Uma chamada em lote ao yfinance por dia, com retry e backoff. O bronze guarda o dado bruto; o silver valida e depois deduplica por ativo e data, e uma versão inválida nunca substitui uma válida; o gold é modelado em dbt com DuckDB (fato diário, dimensão de ativos e calendário de pregões B3/NYSE).',
+        'One batched yfinance call per day, with retry and backoff. Bronze keeps the raw data; silver validates first, then deduplicates by ticker and date, and an invalid version never replaces a valid one; gold is modeled in dbt on DuckDB (daily fact, asset dimension and a B3/NYSE trading calendar).',
+      ), text(
+        'GitHub Actions agendado de segunda a sábado em vez de Airflow, porque 1 execução por dia não justifica um servidor ligado; o estado fica numa Release do GitHub e só é publicado se tudo passar. Parquet com DuckDB em vez de Delta ou Iceberg, porque são 30 mil linhas.',
+        'GitHub Actions scheduled Monday to Saturday instead of Airflow, because one run a day does not justify an always-on server; state lives in a GitHub Release and is only published if everything passes. Parquet with DuckDB instead of Delta or Iceberg, because the data is 30k rows.',
+      ), text(
+        'Testes de freshness, pregão faltando, dia sem pregão e salto de preço; falha ou aviso viram Issue no GitHub, que fecha sozinha quando o problema some. O app lê o gold com cache e, se o gold falhar, volta para a fonte original e avisa.',
+        'Tests for freshness, missing trading days, rows on non-trading days and price jumps; a failure or warning opens a GitHub Issue, which closes itself once the problem is gone. The app reads gold through a cache and, if gold is unavailable, falls back to the original source and says so.',
+      )],
+      results: [
+        text('10 ativos · 29,7 mil linhas desde 2015 · ~9 s por execução · 111 testes (medido em 22/11/2026)', '10 tickers · 29.7k rows since 2015 · ~9 s per run · 111 tests (measured 2026-11-22)'),
+        text('Os testes acharam erros na própria fonte: 54 linhas em feriados e um pregão de 2020 faltando, registrados como exceções com motivo; um ensaio mostrou que o bronze podia sobrescrever 11 anos de histórico, e isso virou merge, com teste', 'The tests caught defects in the source itself: 54 rows on holidays and a missing 2020 trading day, recorded as exceptions with reasons; a dry run showed bronze could overwrite 11 years of history, and it became a merge, with a test'),
+        text('O primeiro alerta real apontou 8 saltos de preço: 5 confirmados com fonte como eventos de mercado, 3 seguem em aberto', 'The first real alert flagged 8 price jumps: 5 confirmed with sources as market events, 3 remain open'),
+      ],
+      technologies: ['Python', 'dbt', 'DuckDB', 'Parquet', 'GitHub Actions', 'Streamlit'],
+      productStatus: text('Orquestração diária agendada no GitHub Actions', 'Scheduled daily orchestration on GitHub Actions'),
       repositoryUrl: `${github}/stock_data_pipeline`,
+      // Kept from the previous card: whether it opens the v2 app was not confirmed in mission 28 (no network).
       demoUrl: 'https://stockdatapipeline-jnuaqfhrnt8jts3ymssrsp.streamlit.app/',
-      evidenceIds: ['stock-readme'],
-      limitations: [text('Disponibilidade da demo não testada nesta revisão; benchmarks não publicados sem contexto de execução.', 'Demo availability was not tested in this review; benchmarks are not published without execution context.')],
+      evidenceIds: ['stock-v2-readme'],
+      relatedZones: ['garage', 'strategy-room'],
+      limitations: [text(
+        'Próximos passos: particionar o gold por ativo, para o primeiro acesso ficar mais rápido, e atualizar o título das Issues junto com o comentário do alerta.',
+        'Next steps: partition gold by ticker so the first load is faster, and update the Issue title along with each alert comment.',
+      )],
+      notice: text('Projeto educacional. Não é recomendação de investimento.', 'Educational project. Not investment advice.'),
+      recruiterBrief: [
+        text('Stock Data Pipeline — pipeline diário de cotações B3/EUA em Python, dbt e DuckDB, orquestrado no GitHub Actions a custo zero.', 'Stock Data Pipeline — a daily B3/US market data pipeline in Python, dbt and DuckDB, orchestrated on GitHub Actions at zero cost.'),
+        text('Prova: orquestração, carga incremental e idempotente, histórico em camadas, testes de qualidade com alerta e CI.', 'Shows: orchestration, incremental and idempotent loads, layered history, data quality tests with alerts, and CI.'),
+        text('Destaque: os testes acharam erros na própria fonte (cotações em feriados) e o primeiro alerta real foi triado com fonte.', 'Highlight: the tests caught defects in the source itself (quotes on holidays), and the first real alert was triaged with sources.'),
+      ],
     }),
     project({
       id: 'spfc-analysis',
@@ -147,22 +226,6 @@ const baselineContent: PortfolioContent = {
       summary: text('Automação para coletar e normalizar estatísticas públicas do SPFC, analisar desempenho por 90 minutos e disciplina e produzir CSV e gráficos.', 'Automation for collecting and normalizing public SPFC statistics, analyzing per-90 performance and discipline, and producing CSV and charts.'),
       technologies: ['Python', 'Selenium', 'Pandas', 'Matplotlib'],
       repositoryUrl: `${github}/Projeto-SPFC`,
-    }),
-    project({
-      id: 'task-manager',
-      title: text('Gerenciador de Tarefas', 'Task Manager'),
-      summary: text('Gerenciador de tarefas com API HTTP em Python, cliente de terminal e persistência SQLite para criação, listagem e consulta.', 'Task manager with a Python HTTP API, terminal client and SQLite persistence for creation, listing and retrieval.'),
-      technologies: ['Python', 'SQLite3'],
-      repositoryUrl: `${github}/task_manager`,
-    }),
-    project({
-      id: 'guess-the-pokemon',
-      title: text('Adivinhe o Pokémon', 'Guess the Pokémon'),
-      summary: text('Jogo web de adivinhação com silhuetas, dicas progressivas, tentativas limitadas, sugestões de nomes e recorde persistido localmente.', 'Web guessing game with silhouettes, progressive hints, limited attempts, name suggestions and a locally persisted high score.'),
-      technologies: ['HTML', 'CSS', 'JavaScript', 'PokéAPI'],
-      repositoryUrl: `${github}/Guess-the-Pokemon`,
-      demoUrl: 'https://guess-the-pokemon-coral.vercel.app/',
-      limitations: [text('Imagens e demais assets precisam de revisão de direitos antes de serem incorporados à V2.', 'Images and other assets need a rights review before inclusion in V2.')],
     }),
   ],
   experiences: [{
@@ -180,10 +243,12 @@ const baselineContent: PortfolioContent = {
   evidence: [
     evidence('portfolio-v1', text('Conteúdo público do portfólio V1', 'Public V1 portfolio content'), `${github}/portfolio/blob/main/README.md`, null),
     evidence('pyspark-readme', text('Repositório de origem — notebook PySpark das despesas de 2023', 'Origin repository — PySpark notebook on 2023 spending'), `${github}/analise-despesas-recife-pyspark`, '27f0c93'),
-    evidence('atleta-readme', text('README e código — Atleta Híbrido', 'README and code — Atleta Híbrido'), `${github}/AtletaHib/blob/0ae9190/README.md`, '0ae9190'),
-    evidence('atleta-bridge', text('README — Android Bridge', 'README — Android Bridge'), `${github}/AtletaHib/blob/0ae9190/android_bridge/README.md`, '0ae9190'),
+    evidence('atleta-readme', text('README e código — Atleta Híbrido', 'README and code — Atleta Híbrido'), `${github}/AtletaHib/blob/main/README.md`, null),
+    evidence('atleta-bridge', text('README — Android Bridge', 'README — Android Bridge'), `${github}/AtletaHib/blob/main/android_bridge/README.md`, null),
     evidence('brasilscore-readme', text('README e código — BrasilScore', 'README and code — BrasilScore'), `${github}/BrasilScore/blob/aadc1e9/README.md`, 'aadc1e9'),
-    evidence('stock-readme', text('README — Stock Data Pipeline', 'README — Stock Data Pipeline'), `${github}/stock_data_pipeline/blob/main/README.md`, null),
+    // Figures and text from the owner's v2 doc (22/11, kept outside Git); the public README is the reference.
+    { ...evidence('stock-v2-readme', text('Documento do autor e README — Stock Data Pipeline v2', 'Author doc and README — Stock Data Pipeline v2'), `${github}/stock_data_pipeline/blob/main/README.md`, null), checkedAt: '2026-11-22' },
+    { ...evidence('mushmc-readme', text('README — MushMC BedWars ETL', 'README — MushMC BedWars ETL'), `${github}/Mushmc-bedwars-etl/blob/main/README.md`, '702a505'), checkedAt: '2026-11-22' },
     // Owner-measured figures from the project dossier (kept outside Git); the repository is the public reference.
     { ...evidence('recife-budget-dossier', text('Dossiê do autor e repositório — Orçamento Público do Recife', 'Author dossier and repository — Recife Public Budget'), `${github}/orcamento-publico-recife`, null), checkedAt: '2026-11-11' },
     evidence('horta-user-brief', text('Informação fornecida por Davi; material pendente', 'Information supplied by Davi; materials pending'), null, null),

@@ -326,7 +326,7 @@ async function runBrowser(disableWebGL) {
       assert.equal(await evaluate('document.querySelectorAll(".drf-recruiter-zone").length'), 5)
       assert.equal(await evaluate('document.querySelectorAll(".drf-project-card").length'), portfolioContent.projects.length)
       assert.equal(await evaluate('location.hash'), '#garage/atleta-hibrido')
-      const expectedFacts = portfolioContent.projects.reduce((count, project) => count + [project.problem, project.contribution, project.productStatus].filter(Boolean).length, 0)
+      const expectedFacts = portfolioContent.projects.filter(project => project.recruiterBrief.length === 0).reduce((count, project) => count + [project.problem, project.contribution, project.productStatus].filter(Boolean).length, 0)
       assert.equal(await evaluate('document.querySelectorAll(".drf-facts dt").length'), expectedFacts, 'Only verified optional facts are rendered')
       assert.ok(await evaluate('!document.body.innerText.includes("Not documented in the available content")'))
       await evaluate('scrollTo(0, document.documentElement.scrollHeight * .65)')

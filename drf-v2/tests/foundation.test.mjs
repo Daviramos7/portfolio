@@ -34,11 +34,11 @@ function fixture(initial = 'https://drf.example/', saved = {}) {
   }
 }
 
-test('catalogue preserves nine bilingual records and scoped execution evidence', () => {
+test('catalogue preserves eight bilingual records and scoped execution evidence', () => {
   assert.doesNotThrow(() => validatePortfolioContent(portfolioContent))
-  assert.equal(portfolioContent.projects.length, 9)
+  assert.equal(portfolioContent.projects.length, 8)
   assert.deepEqual(portfolioContent.metrics.slice(0, 2).map(metric => [metric.value, metric.state]), [[283, 'reproduced'], [32, 'reproduced']])
-  assert.equal(new Set(portfolioContent.metrics.map(metric => metric.projectId)).size, 4)
+  assert.equal(new Set(portfolioContent.metrics.map(metric => metric.projectId)).size, 3)
   for (const metric of portfolioContent.metrics) {
     assert.equal(metric.state, 'reproduced')
     assert.ok(metric.context.pt && metric.context.en)
@@ -79,7 +79,7 @@ test('content boundary rejects broken references, metric ownership and non-finit
 test('URL preferences override storage; malformed and unrelated targets fall back safely', () => {
   const selection = resolveLocation(new URL('https://drf.example/?lang=en&mode=immersive#driver-profile/atleta-hibrido'), portfolioContent, { locale: 'pt', mode: 'recruiter' })
   assert.deepEqual(selection, { locale: 'en', mode: 'immersive', target: { zoneId: 'driver-profile', projectId: 'atleta-hibrido' } })
-  for (const hash of ['#unknown', '#garage/unknown', '#garage/%E0%A4', '#telemetry/horta-inteligente', '#garage/task-manager/extra']) {
+  for (const hash of ['#unknown', '#garage/unknown', '#garage/%E0%A4', '#telemetry/horta-inteligente', '#garage/stock-data-pipeline/extra']) {
     assert.deepEqual(resolveLocation(new URL(`https://drf.example/${hash}`), portfolioContent).target, { zoneId: 'garage', projectId: null })
   }
   assert.equal(resolveLocation(new URL('https://drf.example/?lang=invalid'), portfolioContent, { locale: 'en' }).locale, 'en')
@@ -95,7 +95,7 @@ test('URL serialization preserves unrelated query parameters and project selecti
 test('navigation is immediate, latest wins and mode/locale retain the target', () => {
   const { controller, writes, languages } = fixture()
   const stop = controller.start()
-  controller.actions.navigate({ zoneId: 'garage', projectId: 'task-manager' })
+  controller.actions.navigate({ zoneId: 'garage', projectId: 'stock-data-pipeline' })
   const previousSeq = controller.getState().navigationSeq
   controller.actions.navigate({ zoneId: 'driver-profile', projectId: 'atleta-hibrido' })
   const latest = controller.getState()
@@ -113,7 +113,7 @@ test('navigation is immediate, latest wins and mode/locale retain the target', (
 test('back/forward and hash subscriptions restore selection without adding history entries', () => {
   const { controller, restore, writes } = fixture()
   const stop = controller.start()
-  controller.actions.navigate({ zoneId: 'garage', projectId: 'task-manager' })
+  controller.actions.navigate({ zoneId: 'garage', projectId: 'stock-data-pipeline' })
   restore('https://drf.example/?lang=en&mode=recruiter#pit-wall')
   assert.equal(controller.getState().target.zoneId, 'pit-wall')
   assert.equal(controller.getState().locale, 'en')
