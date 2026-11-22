@@ -205,8 +205,8 @@ const baselineContent: PortfolioContent = {
       technologies: ['Python', 'dbt', 'DuckDB', 'Parquet', 'GitHub Actions', 'Streamlit'],
       productStatus: text('Orquestração diária agendada no GitHub Actions', 'Scheduled daily orchestration on GitHub Actions'),
       repositoryUrl: `${github}/stock_data_pipeline`,
-      // Kept from the previous card: whether it opens the v2 app was not confirmed in mission 28 (no network).
-      demoUrl: 'https://stockdatapipeline-jnuaqfhrnt8jts3ymssrsp.streamlit.app/',
+      // URL given by Davi on 22/11; checked: serves dashboard.py from the v2 repo (page title "Dashboard Pro - Análise Técnica").
+      demoUrl: 'https://stockdatapipeline.streamlit.app/',
       evidenceIds: ['stock-v2-readme'],
       relatedZones: ['garage', 'strategy-room'],
       limitations: [text(
