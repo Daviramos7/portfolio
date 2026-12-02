@@ -32,6 +32,11 @@ export function validatePortfolioContent(content: PortfolioContent): void {
   localized(content.profile.location, 'profile location')
   for (const value of [...content.profile.education, ...content.profile.interests]) localized(value, 'profile text')
   url(content.profile.cvUrl, 'CV', true)
+  if (content.profile.cvUrls) {
+    localized(content.profile.cvUrls, 'CV URLs')
+    url(content.profile.cvUrls.pt, 'CV PT', true)
+    url(content.profile.cvUrls.en, 'CV EN', true)
+  }
   for (const link of content.profile.contactLinks) { localized(link.label, link.id); url(link.url, link.id) }
   for (const zone of content.zones) { localized(zone.label, zone.id); localized(zone.summary, zone.id) }
   for (const entry of content.projects) {

@@ -1,4 +1,5 @@
 import type { PortfolioShellProps, Project } from '../contracts/index.ts'
+import { cvUrlFor } from '../content/portfolio.ts'
 import { ZoneContent } from './ZoneContent.tsx'
 import { uiLabels } from './uiLabels.ts'
 import { lazy, Suspense } from 'react'
@@ -13,6 +14,7 @@ type Props = PortfolioShellProps & {
 // Traditional reading remains separate from the spatial experience.
 export function RecruiterView({ content, state, actions, onProject }: Props) {
   const t = uiLabels(state.locale)
+  const cvUrl = cvUrlFor(content.profile, state.locale)
   const reviewEnabled = import.meta.env.DEV && new URLSearchParams(window.location.search).get('cv-review') === '1'
   return <>
     <a className="drf-skip" href="#drf-content" onClick={event => {
@@ -41,7 +43,7 @@ export function RecruiterView({ content, state, actions, onProject }: Props) {
     </header>
     {reviewEnabled && LocalCvReview && <Suspense fallback={<p>{t.loadingDraft}</p>}><LocalCvReview locale={state.locale} /></Suspense>}
     <div className="drf-intro"><div><p className="drf-code">{content.profile.location[state.locale]}</p><h1>{content.profile.name}</h1><p className="drf-lead">{content.profile.summary[state.locale]}</p>
-      {content.profile.cvUrl && <div className="drf-public-cv"><a className="drf-button" href={content.profile.cvUrl} download><Download size={18} aria-hidden="true" />{t.downloadCv}</a><small>{t.publicCv}</small></div>}
+      {cvUrl && <div className="drf-public-cv"><a className="drf-button" href={cvUrl} download><Download size={18} aria-hidden="true" />{t.downloadCv}</a><small>{t.publicCv}</small></div>}
     </div><p className="drf-team-note">{t.fiction}</p></div>
     <div className="drf-status-strip"><p role="status">{t.recruiterNotice}</p></div>
     <div id="drf-content" tabIndex={-1} className="drf-content">

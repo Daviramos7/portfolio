@@ -30,6 +30,9 @@
 .drf-hud-locale button { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--drf-metal); font-size: .75rem; }
 .drf-hud-locale button[aria-pressed=true] { color: var(--drf-black); background: var(--drf-white); font-weight: 700; }
 .drf-recruiter-switch { display: flex; gap: 10px; align-items: center; min-height: 50px; padding: 0 16px; border: 1px solid var(--hud-border); background: var(--hud-surface); font-size: .8rem !important; }
+.drf-ui .drf-cv-switch { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--hud-border); background: var(--hud-surface); color: var(--drf-white); text-decoration: none; font-size: .8rem; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
+.drf-ui .drf-cv-switch:hover, .drf-ui .drf-cv-switch:focus-visible { border-color: var(--drf-white); color: var(--drf-white); text-decoration: none; }
+.drf-ui .drf-cv-switch:focus-visible { outline: 2px solid var(--drf-white); outline-offset: 3px; }
 .drf-hud-nav.drf-zone-nav { position: absolute; z-index: 2; top: 128px; left: var(--hud-edge); width: 44px; display: flex; flex-direction: column; border: 0; border-left: 1px solid var(--hud-border); background: transparent; gap: 4px; }
 .drf-hud-nav.drf-zone-nav button { position: relative; display: flex; flex-direction: row; align-items: center; justify-content: center; min-height: 44px; width: 44px; padding: 0; border: 0; border-left: 3px solid transparent; background: var(--hud-surface); line-height: 1.35; font-size: .75rem; }
 .drf-hud-nav.drf-zone-nav button + button { border: 0; border-left: 3px solid transparent; }

@@ -12,6 +12,7 @@
   .drf-hud-menu > summary:focus-visible { outline: 2px solid var(--drf-white); outline-offset: 3px; }
   .drf-hud-menu[open] > summary { border-color: var(--drf-white); }
   .drf-hud-menu-panel { position: absolute; z-index: 7; top: calc(100% + 8px); left: 0; right: 0; display: grid; gap: 12px; max-height: calc(100dvh - 180px); overflow: auto; padding: 14px; background: var(--drf-carbon); border: 1px solid var(--drf-metal); box-shadow: 0 12px 30px #0008; }
+  .drf-hud-menu-panel .drf-cv-switch { width: 100%; min-height: 44px; justify-content: flex-start; padding: 0 12px; border-left: 3px solid var(--drf-red); background: #0c1421d9; }
   .drf-hud-menu-panel .drf-hud-locale { display: grid; grid-template-columns: 1fr 1fr; padding: 0; }
   .drf-hud-menu-panel .drf-hud-locale button { width: auto; height: 44px; }
   .drf-ui .drf-hud-environment-inline { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: 8px; justify-content: stretch; }

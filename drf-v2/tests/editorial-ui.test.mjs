@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { portfolioContent } from '../src/content/portfolio.ts'
+import { cvUrlFor, portfolioContent } from '../src/content/portfolio.ts'
 import { cdpCommandTimeoutMs } from './cdpBrowser.mjs' // fila 26: shared transport limit (see cdpBrowser.mjs)
 
 // Run with compiled preview on 5175; override URL/Chrome/evidence directory via env.
@@ -143,7 +143,7 @@ try {
     await shot('fallback-320')
     await click('.drf-recruiter-switch')
     await waitFor('document.querySelector(".drf-ui").dataset.viewMode==="recruiter"')
-    check(await evaluate(`!!document.querySelector('a[href="${portfolioContent.profile.cvUrl}"]')`),'existing public CV remains available')
+    check(await evaluate(`!!document.querySelector('a[href="${cvUrlFor(portfolioContent.profile, 'en')}"]')`),'existing public CV remains available')
     for (const locale of ['pt', 'en']) {
       await click(`.drf-segment button[aria-label="${locale === 'pt' ? 'Português' : 'English'}"]`)
       await waitFor(`document.querySelector('.drf-ui').lang===${JSON.stringify(locale)}`)

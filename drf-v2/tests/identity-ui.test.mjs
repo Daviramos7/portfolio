@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { portfolioContent } from '../src/content/portfolio.ts'
+import { cvUrlFor, portfolioContent } from '../src/content/portfolio.ts'
 import { cdpCommandTimeoutMs } from './cdpBrowser.mjs' // fila 26: shared transport limit (see cdpBrowser.mjs)
 
 // Run with compiled preview on 5175; override URL/Chrome/evidence directory via env.
@@ -190,7 +190,7 @@ try {
         check(await evaluate('document.activeElement?.id==="drf-open-case"'),'case Escape focus '+width+'/'+locale)
         await click('.drf-recruiter-switch');await waitFor('document.querySelector(".drf-ui").dataset.viewMode==="recruiter"');await evaluate('scrollTo(0,0);true')
         await shot('recruiter-'+width+'-'+locale)
-        check(await evaluate(`!!document.querySelector('a[href="${portfolioContent.profile.cvUrl}"]')`),'public CV preserved '+width+'/'+locale)
+        check(await evaluate(`!!document.querySelector('a[href="${cvUrlFor(portfolioContent.profile, locale)}"]')`),'public CV preserved '+width+'/'+locale)
         check(await noOverflow(),'recruiter fits '+width+'/'+locale)
       }
     }
