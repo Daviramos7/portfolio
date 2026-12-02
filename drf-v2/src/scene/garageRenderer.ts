@@ -192,6 +192,7 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
     camera.aspect = width / height
     camera.fov = camera.aspect < .42 ? 74 : camera.aspect < 1 ? 63 : 43
     const nextMobile = camera.aspect < 1
+    garage?.setMobile(nextMobile)
     if (nextMobile !== mobileFrame) {
       mobileFrame = nextMobile
       moveCamera(!ready || state.reducedMotion)
@@ -277,7 +278,9 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
         const heroGarage=id==='garage'&&state.target.zoneId==='garage'&&state.target.projectId===null
         if(id==='garage')button.dataset.sceneHeroAnchor=String(heroGarage)
         const rec=heroGarage?personalDetailLayout.find(detail=>detail.id==='rec-pe'):undefined
-        projected.set(...(rec?.position??volume.anchor))
+        // M29: keep marker 02 on the top bezel of the Telemetry monitor above "Auditoria", aligned with 04/05 and clear of the garage raycast pick point.
+        const telemetryAnchor=id==='telemetry'?([-5.32,2.6,-4.95] as const):undefined
+        projected.set(...(rec?.position??telemetryAnchor??volume.anchor))
         if(rec)projected.x+=1.15 // beside the authored plaque, not over its lettering
         room.localToWorld(projected).project(camera)
         const inside = projected.z > -1 && projected.z < 1 && Math.abs(projected.x) < .88 && Math.abs(projected.y) < .76

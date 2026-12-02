@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp, Crosshair, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp, Crosshair, Download, SlidersHorizontal, X } from 'lucide-react'
 import type { PortfolioShellProps, Project } from '../contracts/index.ts'
+import { cvUrlFor } from '../content/portfolio.ts'
 import { uiLabels } from './uiLabels.ts'
 import { EnvironmentControls } from './EnvironmentControls.tsx'
 import { ProgramIdentity } from '../components/drf/ProgramIdentity.tsx'
@@ -51,6 +52,10 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
   const localeGroup = <div className="drf-hud-locale" role="group" aria-label={t.locale}>
     {(['pt', 'en'] as const).map(locale => <button type="button" key={locale} aria-pressed={state.locale === locale} aria-label={locale === 'pt' ? 'Português' : 'English'} onClick={() => actions.setLocale(locale)}>{locale.toUpperCase()}</button>)}
   </div>
+  const cvUrl = cvUrlFor(content.profile, state.locale)
+  const cvButton = cvUrl ? <a className="drf-cv-switch" href={cvUrl} download aria-label={t.downloadCv} title={t.downloadCv}>
+    <Download size={16} aria-hidden="true" /><span>{t.cvShort}</span>
+  </a> : null
   const changeProgram = (offset: number) => {
     const next = content.projects[(projectIndex + offset + content.projects.length) % content.projects.length]
     if (next) onChoose(next)
@@ -67,6 +72,7 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
       {compact ? <details className="drf-hud-menu" onKeyDown={closeDetailsOnEscape}>
         <summary aria-label={`${t.menu}: ${t.menuHint}`}><SlidersHorizontal size={16} aria-hidden="true" /><span>{t.menu}</span><small aria-hidden="true">{state.locale.toUpperCase()}</small></summary>
         <div className="drf-hud-menu-panel">
+          {cvButton}
           {localeGroup}
           <CollectionButton state={state} />
           <GuideButton state={state} inline />
@@ -77,6 +83,7 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
         {!compact && localeGroup}
         {!compact && <CollectionButton state={state} />}
         {!compact && <GuideButton state={state} />}
+        {!compact && cvButton}
         <button type="button" className="drf-recruiter-switch" onClick={() => actions.setMode('recruiter')} aria-label={t.cvLabel}>
           <BookOpen size={16} aria-hidden="true" /><span>Recruiter</span>
         </button>

@@ -1,4 +1,5 @@
 import type { Locale, PortfolioContent, Project, ZoneId } from '../contracts/index.ts'
+import { cvUrlFor } from '../content/portfolio.ts'
 import { EvidenceList, MetricCards, ProjectDetail, RecruiterBrief } from '../components/drf/ContentBlocks.tsx'
 import { uiLabels } from './uiLabels.ts'
 import { TelemetryInstrument } from '../components/drf/TelemetryInstrument.tsx'
@@ -43,15 +44,18 @@ export function ZoneContent({ content, locale, zoneId, recruiter, reducedMotion 
     <h3>{t.education}</h3><ul className="drf-text-list">{content.profile.education.map((item, i) => <li key={i}>{item[locale]}</li>)}</ul>
   </>
 
-  if (zoneId === 'driver-profile') return <>
-    <p className="drf-code">{content.profile.location[locale]}</p><h3>{content.profile.name}</h3><p className="drf-lead">{content.profile.summary[locale]}</p>
-    <h3>{t.education}</h3><ul className="drf-text-list">{content.profile.education.map((item, i) => <li key={i}>{item[locale]}</li>)}</ul>
-    <h3>{t.interests}</h3><ul className="drf-text-list">{content.profile.interests.map((item, i) => <li key={i}>{item[locale]}</li>)}</ul>
-    {content.profile.cvUrl && <a className="drf-button" href={content.profile.cvUrl} download><Download size={16} aria-hidden="true" />{t.downloadCv}</a>}
-    <div className="drf-performance"><p className="drf-code">{t.performance}</p><p>{t.performanceIntro}</p>
-      {content.projects.filter(project => project.relatedZones.includes('driver-profile')).map(project => <article key={project.id}><h3>{project.title[locale]}</h3><p>{project.summary[locale]}</p>{projectButton(project)}</article>)}
-    </div>
-  </>
+  if (zoneId === 'driver-profile') {
+    const cvUrl = cvUrlFor(content.profile, locale)
+    return <>
+      <p className="drf-code">{content.profile.location[locale]}</p><h3>{content.profile.name}</h3><p className="drf-lead">{content.profile.summary[locale]}</p>
+      <h3>{t.education}</h3><ul className="drf-text-list">{content.profile.education.map((item, i) => <li key={i}>{item[locale]}</li>)}</ul>
+      <h3>{t.interests}</h3><ul className="drf-text-list">{content.profile.interests.map((item, i) => <li key={i}>{item[locale]}</li>)}</ul>
+      {cvUrl && <a className="drf-button" href={cvUrl} download><Download size={16} aria-hidden="true" />{t.downloadCv}</a>}
+      <div className="drf-performance"><p className="drf-code">{t.performance}</p><p>{t.performanceIntro}</p>
+        {content.projects.filter(project => project.relatedZones.includes('driver-profile')).map(project => <article key={project.id}><h3>{project.title[locale]}</h3><p>{project.summary[locale]}</p>{projectButton(project)}</article>)}
+      </div>
+    </>
+  }
 
   return <><p className="drf-lead">{t.strategyIntro}</p><div className="drf-strategies">
     {content.projects.filter(project => project.relatedZones.includes('strategy-room')).map(project => <article key={project.id}>

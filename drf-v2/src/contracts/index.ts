@@ -76,6 +76,7 @@ export type PortfolioContent = Readonly<{
     education: readonly Localized[]
     interests: readonly Localized[]
     cvUrl: string | null
+    cvUrls?: Localized | null
     contactLinks: readonly Readonly<{ id: string; label: Localized; url: string }>[]
   }>
   zones: readonly Readonly<{ id: ZoneId; label: Localized; summary: Localized }>[]

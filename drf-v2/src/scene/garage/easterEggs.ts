@@ -32,6 +32,19 @@ export type EasterEggModel = {
 // it at 390); the three never touch. Strategy: the 390 frame is the screen plus a narrow wall strip on its left, so the setlists stack in
 // that strip, the tool belt hangs on the bench front and the whiteboard (smaller) hangs above the screen. Small items
 // grow up to 1.3x.
+// M29: mobile-only (aspect < 1) positions. Keeps desktop 1440x900 untouched and cameras unchanged:
+// on phones the music corner stays clear of the assembly bench, while caneca, post-it, cachecol and setlists
+// move closer to each station's frame centre.
+export const mobileEggPositions: Readonly<Record<string, Vec3>> = {
+  'case-guitarra': [4.36, 0, -3.92],
+  guitarra: [4.76, 0, -3.84],
+  amplificador: [5.26, 0, -3.87],
+  caneca: [-5.5, .85, -4.2],
+  'post-it': [5.52, 1.1, -4.888],
+  cachecol: [.04, 1.05, -6.28],
+  setlists: [8.27, 1.75, -.38],
+}
+
 export const easterEggModels: readonly EasterEggModel[] = [
   { id:'caneca', zone:'telemetry', url:'models/props/caneca.glb', tier:'all', position:[-5.75,.85,-4.2], yaw:.62, scale:1.82,
     limits:{longest:[.1,.14],triangles:7000}, finish:{roughness:.32 } },
@@ -39,11 +52,11 @@ export const easterEggModels: readonly EasterEggModel[] = [
     limits:{longest:[.3,.42],triangles:16000}, finish:{roughness:.62 } },
   { id:'figure', zone:'driver-profile', url:'models/props/figure.glb', tier:'all', position:[-6.93,.61,1.85], yaw:1.2, scale:2.4, glow:.22,
     limits:{longest:[.15,.21],triangles:16000}, finish:{roughness:.45 } },
-  { id:'amplificador', zone:'pit-wall', url:'models/props/amplificador.glb', lightUrl:'models/props/amplificador-512.glb', tier:'full', position:[5.26,0,-3.87], yaw:-.35, scale:1.3,
+  { id:'amplificador', zone:'pit-wall', url:'models/props/amplificador.glb', lightUrl:'models/props/amplificador-512.glb', tier:'full', position:[6.78,0,-3.96], yaw:-.35, scale:1.3,
     limits:{longest:[.25,.34],triangles:16000}, finish:{roughness:.85,tint:'#6a6a6a' } },
-  { id:'case-guitarra', zone:'pit-wall', url:'models/props/case-guitarra.glb', lightUrl:'models/props/case-guitarra-512.glb', tier:'full', position:[4.36,0,-3.92], yaw:-.15, scale:1, tilt:[-.1,0],
+  { id:'case-guitarra', zone:'pit-wall', url:'models/props/case-guitarra.glb', lightUrl:'models/props/case-guitarra-512.glb', tier:'full', position:[5.75,0,-3.8], yaw:-.15, scale:1, tilt:[-.1,0], ground:true,
     limits:{longest:[.95,1.15],triangles:16000}, finish:{roughness:.78 } },
-  { id:'guitarra', zone:'pit-wall', url:'models/props/guitarra.glb', lightUrl:'models/props/guitarra-512.glb', tier:'full', position:[4.76,0,-3.84], yaw:.3, scale:1, tilt:[-.06,-.21],
+  { id:'guitarra', zone:'pit-wall', url:'models/props/guitarra.glb', lightUrl:'models/props/guitarra-512.glb', tier:'full', position:[6.26,0,-3.8], yaw:.3, scale:1, tilt:[-.06,-.21], ground:true,
     limits:{longest:[.9,1.1],triangles:16000}, finish:{roughness:.22 } },
   { id:'bola', zone:'garage', url:'models/props/bola.glb', lightUrl:'models/props/bola-512.glb', tier:'full', position:[2.35,0,4.1], yaw:-.22, scale:1.3,
     limits:{longest:[.19,.25],triangles:7000}, finish:{roughness:.7 } },
@@ -176,7 +189,17 @@ export function createEasterEggs(r: Resources, dependencies?: Parameters<typeof 
   // of it is in the start-up batches; Garage.loadProps batches the `all` tier once it is built.
   type Lease = { spec: EasterEggModel; group: Group; lease: ReturnType<typeof createPropModelLease> }
   const groups = new Map<string, Group>()
-  let leases: Lease[] = [], built = false
+  const desktopPositions = new Map<string, Vec3>()
+  const groundOffsets = new Map<string, number>()
+  let leases: Lease[] = [], built = false, mobile = false
+  function applyLayout() {
+    for (const [id, group] of groups) {
+      const target = (mobile ? mobileEggPositions[id] : undefined) ?? desktopPositions.get(id)
+      if (!target) continue
+      group.position.set(target[0], target[1] + (groundOffsets.get(id) ?? 0), target[2])
+      group.updateMatrixWorld(true)
+    }
+  }
   function build() {
     const canvas = document.createElement('canvas'); canvas.width = canvas.height = atlasSize
     const ctx = canvas.getContext('2d')
@@ -191,6 +214,7 @@ export function createEasterEggs(r: Resources, dependencies?: Parameters<typeof 
     const { metal, black, red, white, polymer } = r.palette
     const place = (id: string, tier: Tier, position: Vec3, yaw = 0) => {
       const group = new Group(); group.name = 'easter-egg-' + id; group.userData.tier = tier
+      desktopPositions.set(id, position)
       group.position.set(...position); group.rotation.y = yaw; root.add(group); groups.set(id, group); return group
     }
     const decal = (parent: Group, name: Rect, size: readonly [number, number], position: Vec3, rotation: Vec3 = [0, 0, 0]) => {
@@ -203,6 +227,7 @@ export function createEasterEggs(r: Resources, dependencies?: Parameters<typeof 
     // three-tone case, 1.3x).
     const postit = place('post-it', 'all', [4.75, 1.1, -4.888], 0); postit.scale.setScalar(1.3)
     decal(postit, 'postit', [.13, .13], [0, 0, 0], [0, 0, .07])
+    postit.traverse(object => { object.userData.dynamic = true })
     // Watchlist taped to the locker side, facing the telemetry station.
     const watch = place('watchlist', 'all', [-7.355, 1.5, -4.95], Math.PI / 2)
     decal(watch, 'watchlist', [.3, .45], [0, 0, 0], [0, 0, -.03])
@@ -229,6 +254,8 @@ export function createEasterEggs(r: Resources, dependencies?: Parameters<typeof 
       const stripe = drop / 6
       for (let i = 0; i < 6; i++) r.box(band, [.2, stripe, .012], [0, -stripe * (i + .5), 0], [red, white, black][i % 3])
     }
+    // Batch inside the scarf group so it stays 3 draw calls while moving cleanly between desktop and mobile positions.
+    r.batch(scarf)
     // Helmet stand next to the show car: a satin post on a weighted foot.
     const stand = place('suporte-capacete', 'all', [3.5, 0, 2.5])
     r.box(stand, [.42, .04, .42], [0, .02, 0], black)
@@ -259,12 +286,15 @@ export function createEasterEggs(r: Resources, dependencies?: Parameters<typeof 
           // World space: the room is lifted but never rotated or scaled, so a y difference is a local one.
           group.updateWorldMatrix(true, true)
           const lowest = new Box3().setFromObject(model).min.y, support = group.getWorldPosition(new Vector3()).y
-          group.position.y += support - lowest
+          const offset = support - lowest
+          groundOffsets.set(spec.id, offset)
+          group.position.y += offset
         }
         marks(spec.id, group)
       }, spec.limits, dependencies)
       return { spec, group, lease }
     })
+    applyLayout()
     // Marks that sit on a generated surface (model-local metres, before the group scale).
     function marks(id: string, group: Group) {
       const s = easterEggModels.find(spec => spec.id === id)?.scale ?? 1
@@ -314,6 +344,11 @@ export function createEasterEggs(r: Resources, dependencies?: Parameters<typeof 
     setZone(zone: ZoneId) {
       if (framed.has(zone)) return queue
       framed.add(zone); return sync()
+    },
+    setMobile(nextMobile: boolean) {
+      if (mobile === nextMobile) return
+      mobile = nextMobile
+      if (built) applyLayout()
     },
     // Asynchronous and optional: missing files leave only the procedural details.
     load(from = document.baseURI) {
