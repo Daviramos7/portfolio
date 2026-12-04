@@ -12,7 +12,7 @@
 .drf-ui a { color: var(--drf-white); text-underline-offset: .3em; text-decoration: underline; }
 .drf-ui a:hover { text-decoration-thickness: 2px; }
 .drf-ui :is(button,a,[tabindex]):focus-visible { outline: 2px solid var(--drf-white); outline-offset: 5px; }
-.drf-ui :is(h2,h3)[tabindex]:focus { outline: 2px solid var(--drf-metal); outline-offset: 6px; }
+.drf-ui :is(h1,h2,h3)[tabindex]:focus { outline: 2px solid var(--drf-metal); outline-offset: 6px; }
 .drf-ui [id] { scroll-margin-top: 1.5rem; }
 .drf-ui img { width: 100%; height: auto; }
 .drf-muted, .drf-ui small, .drf-ui dt { color: var(--drf-metal); }
@@ -28,11 +28,11 @@
 .drf-wordmark { font-size: .85rem; font-weight: 750; letter-spacing: .1em; }
 .drf-brand .drf-muted { font-size: .75rem; }
 .drf-preferences { display: flex; flex-wrap: wrap; gap: .75rem; }
-.drf-segment { display: flex; border: 1px solid var(--ui-border); border-radius: .25rem; padding: .2rem; }
-.drf-segment button { min-height: 44px; padding: .5rem .8rem; background: transparent; border: 0; border-radius: .1rem; font-size: .8rem; }
-.drf-segment button[aria-pressed=true] { background: var(--drf-white); color: var(--drf-black); font-weight: 650; }
+.drf-segment { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--ui-border); border-radius: .25rem; padding: .2rem .2rem .2rem .6rem; }
+.drf-segment button { min-width: 40px; min-height: 44px; padding: .5rem .7rem; background: transparent; border: 0; border-radius: .1rem; font-size: .8rem; font-weight: 600; }
+.drf-segment button[aria-pressed=true] { background: var(--drf-white); color: var(--drf-black); font-weight: 700; }
 .drf-intro { display: grid; grid-template-columns: 1fr 15rem; gap: 2rem; padding-block: 3.5rem; align-items: end; }
-.drf-team-note { color: var(--drf-metal); font-size: .8rem; border-left: 2px solid var(--drf-red); padding-left: 1rem; }
+.drf-team-note { color: var(--drf-metal); font-size: .75rem; border-left: 2px solid var(--drf-red); padding-left: .85rem; }
 .drf-zone-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); border: 1px solid var(--ui-border); }
 .drf-zone-nav button { display: flex; flex-direction: column; align-items: start; gap: .65rem; text-align: left; background: var(--drf-carbon); padding: 1rem; border: 0; border-bottom: 3px solid transparent; min-height: 94px; font-size: .85rem; }
 .drf-zone-nav button + button { border-left: 1px solid var(--ui-border); }
@@ -110,7 +110,7 @@
   .drf-ui[data-view-mode=recruiter] .drf-preferences { gap: .5rem; }
   .drf-recruiter-nav { flex-basis: 100%; }
   .drf-recruiter-nav select { max-width: none; }
-  .drf-ui[data-view-mode=recruiter] [id] { scroll-margin-top: 125px; }
+  .drf-ui[data-view-mode=recruiter] [id] { scroll-margin-top: 184px; }
   .drf-header { gap: 1rem; } .drf-preferences { width: 100%; } .drf-intro { padding-block: 2rem; }
   .drf-zone-nav { grid-template-columns: 1fr; } .drf-zone-nav button { flex-direction: row; align-items: center; min-height: 48px; padding: .75rem; gap: 1rem; }
   .drf-zone-nav button + button { border-left: 0; border-top: 1px solid var(--ui-border); }

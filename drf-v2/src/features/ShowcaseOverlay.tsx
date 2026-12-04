@@ -11,9 +11,9 @@ type View = { mode: 'list' } | { mode: 'item'; id: string; fromList: boolean }
 const seenKey = 'drf-showcase-seen'
 const readSeen = () => { try { return new Set<string>(JSON.parse(localStorage.getItem(seenKey) ?? '[]')) } catch { return new Set<string>() } }
 
-export function CollectionButton({ state, className }: { state: ExperienceState; className?: string }) {
+export function CollectionButton({ state, className, onBeforeOpen }: { state: ExperienceState; className?: string; onBeforeOpen?: () => void }) {
   const t = uiLabels(state.locale)
-  return <button type="button" className={className ?? 'drf-collection-switch'} onClick={() => openShowcase(null)} aria-haspopup="dialog">{t.collection}</button>
+  return <button type="button" className={className ?? 'drf-collection-switch'} onClick={() => { onBeforeOpen?.(); openShowcase(null) }} aria-haspopup="dialog">{t.collection}</button>
 }
 
 export function ShowcaseOverlay({ state }: { state: ExperienceState }) {
@@ -48,6 +48,7 @@ export function ShowcaseOverlay({ state }: { state: ExperienceState }) {
     setView(null)
     // Focus returns to what opened the overlay (menu button) or, after a click in the room, to the scene canvas.
     requestAnimationFrame(() => {
+      if (dialogRef.current || document.querySelector('[role="dialog"]')) return
       const opener = openerRef.current as HTMLElement | null
       if (opener && opener.isConnected && opener !== document.body && typeof opener.focus === 'function') { opener.focus(); return }
       const canvas = document.querySelector<HTMLCanvasElement>('.drf-scene__canvas')

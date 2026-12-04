@@ -3,7 +3,7 @@ import { cvUrlFor } from '../content/portfolio.ts'
 import { ZoneContent } from './ZoneContent.tsx'
 import { uiLabels } from './uiLabels.ts'
 import { lazy, Suspense } from 'react'
-import { Download } from 'lucide-react'
+import { Download, Globe } from 'lucide-react'
 
 const LocalCvReview = import.meta.env.DEV ? lazy(() => import('./LocalCvReview.tsx')) : null
 
@@ -24,7 +24,7 @@ export function RecruiterView({ content, state, actions, onProject }: Props) {
       target?.scrollIntoView({ block: 'start' })
     }}>{t.skip}</a>
     <header className="drf-header">
-      <div className="drf-brand"><span className="drf-monogram" aria-hidden="true">DRF<span>01</span></span><div><p className="drf-wordmark">DRF ENGINEERING</p><p className="drf-muted">{t.identity}</p></div></div>
+      <div className="drf-brand"><span className="drf-monogram">DRF</span></div>
       <div className="drf-preferences">
         <nav className="drf-recruiter-nav" aria-label={t.navigation}>
           <select aria-label={t.navigation} value={state.target.zoneId} onChange={event => {
@@ -32,7 +32,12 @@ export function RecruiterView({ content, state, actions, onProject }: Props) {
             if (zone) actions.navigate({ zoneId: zone.id, projectId: null })
           }}>{content.zones.map(item => <option key={item.id} value={item.id}>{item.label[state.locale]}</option>)}</select>
         </nav>
-        <div role="group" aria-label={t.locale} className="drf-segment">{(['pt', 'en'] as const).map(locale => <button type="button" key={locale} aria-pressed={state.locale === locale} onClick={() => actions.setLocale(locale)} aria-label={locale === 'pt' ? 'Português' : 'English'}>{locale.toUpperCase()}</button>)}</div>
+        <div role="group" aria-label={t.locale} className="drf-segment">
+          <Globe size={15} aria-hidden="true" className="drf-locale-icon" />
+          <button type="button" lang="pt" aria-pressed={state.locale === 'pt'} onClick={() => actions.setLocale('pt')} aria-label="Português">PT</button>
+          <span className="drf-locale-sep" aria-hidden="true">/</span>
+          <button type="button" lang="en" aria-pressed={state.locale === 'en'} onClick={() => actions.setLocale('en')} aria-label="English">EN</button>
+        </div>
         <button id="drf-return-garage" type="button" className="drf-button" onClick={() => actions.setMode('immersive')}>{t.returnGarage} ↗</button>
         {reviewEnabled && <button type="button" className="drf-button" onClick={() => {
           const review = document.getElementById('drf-cv-review')
@@ -42,7 +47,7 @@ export function RecruiterView({ content, state, actions, onProject }: Props) {
       </div>
     </header>
     {reviewEnabled && LocalCvReview && <Suspense fallback={<p>{t.loadingDraft}</p>}><LocalCvReview locale={state.locale} /></Suspense>}
-    <div className="drf-intro"><div><p className="drf-code">{content.profile.location[state.locale]}</p><h1>{content.profile.name}</h1><p className="drf-lead">{content.profile.summary[state.locale]}</p>
+    <div className="drf-intro"><div><p className="drf-code">{content.profile.location[state.locale]}</p><h1 id="drf-recruiter-title" tabIndex={-1}>{content.profile.name}</h1><p className="drf-lead">{content.profile.summary[state.locale]}</p>
       {cvUrl && <div className="drf-public-cv"><a className="drf-button" href={cvUrl} download><Download size={18} aria-hidden="true" />{t.downloadCv}</a><small>{t.publicCv}</small></div>}
     </div><p className="drf-team-note">{t.fiction}</p></div>
     <div className="drf-status-strip"><p role="status">{t.recruiterNotice}</p></div>

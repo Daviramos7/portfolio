@@ -4,9 +4,9 @@ import type { ExperienceState } from '../contracts/index.ts'
 import { guideAlreadySeen, guideEvent, guideLabels, guideSteps, markGuideSeen, openGuide } from './firstVisitGuide.ts'
 import './firstVisitGuide.css'
 
-export function GuideButton({ state, inline = false }: { state: ExperienceState; inline?: boolean }) {
+export function GuideButton({ state, inline = false, onBeforeOpen }: { state: ExperienceState; inline?: boolean; onBeforeOpen?: () => void }) {
   const t = guideLabels[state.locale]
-  return <button type="button" className={inline ? 'drf-collection-switch drf-guide-switch' : 'drf-guide-switch drf-guide-icon'} onClick={openGuide} aria-haspopup="dialog" aria-label={inline ? undefined : t.reopen} title={inline ? undefined : t.reopen}>
+  return <button type="button" className={inline ? 'drf-collection-switch drf-guide-switch' : 'drf-guide-switch drf-guide-icon'} onClick={() => { onBeforeOpen?.(); openGuide() }} aria-haspopup="dialog" aria-label={inline ? undefined : t.reopen} title={t.reopen}>
     {inline ? t.reopen : <CircleHelp size={18} aria-hidden="true" />}
   </button>
 }
@@ -46,7 +46,7 @@ export function FirstVisitGuide({ state }: { state: ExperienceState }) {
   const close = useCallback(() => {
     setStep(null)
     requestAnimationFrame(() => {
-      if (dialogRef.current) return // reopened before this frame: focus already lives in the dialog
+      if (dialogRef.current || document.querySelector('[role="dialog"]')) return // reopened or another dialog opened before this frame
       const opener = openerRef.current as HTMLElement | null
       if (opener && opener.isConnected && opener !== document.body && typeof opener.focus === 'function') { opener.focus({ preventScroll: true }); return }
       const canvas = document.querySelector<HTMLCanvasElement>('.drf-scene__canvas')
