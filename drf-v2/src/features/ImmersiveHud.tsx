@@ -1,5 +1,5 @@
-import { useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp, Crosshair, Download, SlidersHorizontal, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp, Crosshair, Download, Globe, SlidersHorizontal, X } from 'lucide-react'
 import type { PortfolioShellProps, Project } from '../contracts/index.ts'
 import { cvUrlFor } from '../content/portfolio.ts'
 import { uiLabels } from './uiLabels.ts'
@@ -9,8 +9,10 @@ import { ProgramContext } from '../components/drf/ProgramContext.tsx'
 import { useCompactHud } from '../hooks/ui/useCompactHud.ts'
 import { closeDetailsOnEscape } from './detailsEscape.ts'
 import { CollectionButton, ShowcaseOverlay } from './ShowcaseOverlay.tsx'
+import { showcaseEvent } from '../scene/showcase/showcaseCatalog.ts'
 import './showcase.css'
 import { FirstVisitGuide, GuideButton } from './FirstVisitGuide.tsx'
+import { guideEvent } from './firstVisitGuide.ts'
 
 type Props = PortfolioShellProps & {
   program: Project | undefined
@@ -33,7 +35,35 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
   const [sheetOpen, setSheetOpen] = useState(false)
   const sheet = compact && inGarage ? (sheetOpen ? 'open' : 'closed') : undefined
   const toggleRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDetailsElement>(null)
+  const gearRef = useRef<HTMLDetailsElement>(null)
   const touchStart = useRef<number | null>(null)
+
+  const closePopovers = useCallback((returnMenuFocus = false) => {
+    if (gearRef.current?.open) gearRef.current.open = false
+    if (menuRef.current?.open) {
+      menuRef.current.open = false
+      if (returnMenuFocus) menuRef.current.querySelector('summary')?.focus({ preventScroll: true })
+    }
+  }, [])
+
+  useEffect(() => {
+    const onModalOpen = () => closePopovers(false)
+    const onOutsidePointer = (event: PointerEvent) => {
+      const node = menuRef.current
+      if (!node?.open) return
+      if (event.target instanceof Node && !node.contains(event.target)) node.open = false
+    }
+    window.addEventListener(showcaseEvent, onModalOpen)
+    window.addEventListener(guideEvent, onModalOpen)
+    document.addEventListener('pointerdown', onOutsidePointer)
+    return () => {
+      window.removeEventListener(showcaseEvent, onModalOpen)
+      window.removeEventListener(guideEvent, onModalOpen)
+      document.removeEventListener('pointerdown', onOutsidePointer)
+    }
+  }, [closePopovers])
+
   const collapseSheet = () => { setSheetOpen(false); toggleRef.current?.focus({ preventScroll: true }) }
   const onSheetKey = (event: KeyboardEvent<HTMLElement>) => {
     if (sheet !== 'open' || event.key !== 'Escape') return
@@ -49,13 +79,24 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
     // Arrastar para baixo ≥ 48 px recolhe a ficha aberta.
     if (sheet === 'open' && start !== null && end !== undefined && end - start >= 48) collapseSheet()
   }
+
   const localeGroup = <div className="drf-hud-locale" role="group" aria-label={t.locale}>
-    {(['pt', 'en'] as const).map(locale => <button type="button" key={locale} aria-pressed={state.locale === locale} aria-label={locale === 'pt' ? 'Português' : 'English'} onClick={() => actions.setLocale(locale)}>{locale.toUpperCase()}</button>)}
+    <Globe size={15} aria-hidden="true" className="drf-locale-icon" />
+    <button type="button" lang="pt" aria-pressed={state.locale === 'pt'} aria-label="Português" onClick={() => actions.setLocale('pt')}>PT</button>
+    <span className="drf-locale-sep" aria-hidden="true">/</span>
+    <button type="button" lang="en" aria-pressed={state.locale === 'en'} aria-label="English" onClick={() => actions.setLocale('en')}>EN</button>
   </div>
+
+  const exploreGroup = <div className="drf-hud-group" role="group" aria-label={t.exploreGroup}>
+    <CollectionButton state={state} onBeforeOpen={() => closePopovers(compact)} />
+    <GuideButton state={state} onBeforeOpen={() => closePopovers(compact)} />
+  </div>
+
   const cvUrl = cvUrlFor(content.profile, state.locale)
-  const cvButton = cvUrl ? <a className="drf-cv-switch" href={cvUrl} download aria-label={t.downloadCv} title={t.downloadCv}>
+  const cvButton = cvUrl ? <a className="drf-cv-switch" href={cvUrl} download aria-label={t.downloadCv} title={t.downloadCv} onClick={() => closePopovers(false)}>
     <Download size={16} aria-hidden="true" /><span>{t.cvShort}</span>
   </a> : null
+
   const changeProgram = (offset: number) => {
     const next = content.projects[(projectIndex + offset + content.projects.length) % content.projects.length]
     if (next) onChoose(next)
@@ -66,32 +107,36 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
     <FirstVisitGuide state={state} />
     <header className="drf-hud-header">
       <div className="drf-hud-brand">
-        <span className="drf-hud-mark" aria-hidden="true">DRF<span>/</span></span>
-        <div><h1>ENGINEERING</h1><p>{t.team}</p></div>
+        <h1 className="drf-hud-mark">DRF</h1>
       </div>
-      {compact ? <details className="drf-hud-menu" onKeyDown={closeDetailsOnEscape}>
-        <summary aria-label={`${t.menu}: ${t.menuHint}`}><SlidersHorizontal size={16} aria-hidden="true" /><span>{t.menu}</span><small aria-hidden="true">{state.locale.toUpperCase()}</small></summary>
-        <div className="drf-hud-menu-panel">
+      {compact ? <div className="drf-hud-mobile-actions">
+        <details ref={menuRef} className="drf-hud-menu" name="drf-hud-popover" onKeyDown={closeDetailsOnEscape}>
+          <summary aria-label={`${t.menu}: ${t.menuHint}`}><SlidersHorizontal size={16} aria-hidden="true" /><span>{t.menu}</span></summary>
+          <div className="drf-hud-menu-panel">
+            {localeGroup}
+            {exploreGroup}
+            <EnvironmentControls state={state} actions={actions} inline />
+          </div>
+        </details>
+        <div className="drf-hud-tools">
           {cvButton}
-          {localeGroup}
-          <CollectionButton state={state} />
-          <GuideButton state={state} inline />
-          <EnvironmentControls state={state} actions={actions} inline />
+          <button type="button" className="drf-recruiter-switch" onClick={() => { closePopovers(false); actions.setMode('recruiter') }} aria-label={t.cvLabel}>
+            <BookOpen size={16} aria-hidden="true" /><span>Recruiter</span>
+          </button>
         </div>
-      </details> : <EnvironmentControls state={state} actions={actions} />}
-      <div className="drf-hud-tools">
-        {!compact && localeGroup}
-        {!compact && <CollectionButton state={state} />}
-        {!compact && <GuideButton state={state} />}
-        {!compact && cvButton}
-        <button type="button" className="drf-recruiter-switch" onClick={() => actions.setMode('recruiter')} aria-label={t.cvLabel}>
+      </div> : <div className="drf-hud-tools">
+        <EnvironmentControls state={state} actions={actions} detailsRef={gearRef} />
+        {localeGroup}
+        {exploreGroup}
+        {cvButton}
+        <button type="button" className="drf-recruiter-switch" onClick={() => { closePopovers(false); actions.setMode('recruiter') }} aria-label={t.cvLabel}>
           <BookOpen size={16} aria-hidden="true" /><span>Recruiter</span>
         </button>
-      </div>
+      </div>}
     </header>
 
     <nav className="drf-zone-nav drf-hud-nav" aria-label={t.navigation}>
-      {content.zones.map((item, index) => <button type="button" key={item.id} aria-label={item.label[state.locale]} aria-current={item.id === state.target.zoneId ? 'location' : undefined} onClick={() => actions.navigate({ zoneId: item.id, projectId: null })}>
+      {content.zones.map((item, index) => <button type="button" key={item.id} aria-label={item.label[state.locale]} aria-current={item.id === state.target.zoneId ? 'location' : undefined} onClick={() => { closePopovers(false); actions.navigate({ zoneId: item.id, projectId: null }) }}>
         <span className="drf-nav-index" aria-hidden="true">0{index + 1}</span>
         <span className="drf-nav-label">{item.label[state.locale]}</span>
         <span className="drf-nav-short" aria-hidden="true">{shortLabels[item.id]}</span>
@@ -102,7 +147,7 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
 
     <section id="drf-showcase" className="drf-showcase" aria-label={zone?.label[state.locale]} data-compact={compact || undefined} data-sheet={sheet} onKeyDown={onSheetKey} onTouchStart={sheet ? onSheetTouchStart : undefined} onTouchEnd={sheet ? onSheetTouchEnd : undefined}>
       <div className="drf-showcase-toolbar">
-        {sheet ? <button ref={toggleRef} type="button" className="drf-showcase-toggle" aria-expanded={sheetOpen} aria-controls="drf-showcase" aria-label={`${sheetOpen ? t.hidePrograms : t.showPrograms}: ${programCount}, ${program?.title[state.locale] ?? ''}`} onClick={() => setSheetOpen(open => !open)}>
+        {sheet ? <button ref={toggleRef} type="button" className="drf-showcase-toggle" aria-expanded={sheetOpen} aria-controls="drf-showcase" aria-label={`${sheetOpen ? t.hidePrograms : t.showPrograms}: ${programCount}, ${program?.title[state.locale] ?? ''}`} onClick={() => { closePopovers(false); setSheetOpen(open => !open) }}>
           <span className="drf-showcase-toggle-head"><span className="drf-code">{t.programs}</span><span className="drf-program-count">{programCount}</span>{sheetOpen ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />}</span>
           {!sheetOpen && <span className="drf-showcase-toggle-title" aria-hidden="true">{program?.title[state.locale]}</span>}
         </button> : <>
@@ -121,16 +166,17 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
         }}>{content.projects.map((project, index) => <option key={project.id} value={project.id}>{String(index + 1).padStart(2, '0')} — {project.title[state.locale]}</option>)}</select>
         <button type="button" onClick={() => changeProgram(1)} aria-label={t.next}><ArrowRight size={16} aria-hidden="true" /></button>
       </div></> : <div className="drf-showcase-copy" key={zone?.id}><h2 aria-live="polite" aria-atomic="true">{zone?.label[state.locale]}</h2></div>}
-      <button id="drf-inspect" type="button" className="drf-inspect" aria-label={state.panelOpen ? t.close : t.inspect} title={state.panelOpen ? t.close : t.inspect} data-reading={state.panelOpen} aria-expanded={state.panelOpen} aria-controls={state.panelOpen ? 'drf-reading' : undefined} onClick={event => state.panelOpen ? onClose() : onInspect(event.currentTarget)}>
+      <button id="drf-inspect" type="button" className="drf-inspect" aria-label={state.panelOpen ? t.close : t.inspect} title={state.panelOpen ? t.close : t.inspect} data-reading={state.panelOpen} aria-expanded={state.panelOpen} aria-controls={state.panelOpen ? 'drf-reading' : undefined} onClick={event => { closePopovers(false); if (state.panelOpen) onClose(); else onInspect(event.currentTarget) }}>
         {state.panelOpen ? <X size={16} aria-hidden="true" /> : <Crosshair size={16} aria-hidden="true" />}
       </button>
       </div>
       {inGarage && program && <ProgramContext project={program} locale={state.locale} reading={state.panelOpen} onInspect={onInspect} />}
     </section>
 
-    <div className="drf-hud-status">
+    <footer className="drf-hud-status">
       <p className="drf-scene-status" role="status"><span className="drf-status-indicator" data-ready={state.renderStatus === 'ready'} aria-hidden="true" />{sceneLabel}</p>
-      <span className="drf-hud-credit">{t.by} {content.profile.name}</span>
-    </div>
+      <p className="drf-hud-fiction">{t.fiction}</p>
+      <span className="drf-hud-credit"><span className="drf-hud-credit-prefix">{t.by} </span>{content.profile.name}</span>
+    </footer>
   </>
 }

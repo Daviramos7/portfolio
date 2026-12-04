@@ -17,7 +17,7 @@
 .drf-ui .drf-workstation-body h3 { font-size: 1.45rem; }
 .drf-ui .drf-showcase .drf-program-title { font-size: var(--drf-type-project-title); line-height: 1.15; margin-bottom: 10px; }
 .drf-ui .drf-showcase-copy h2 { font-size: var(--drf-type-project-title); }
-.drf-ui .drf-hud-brand h1 { font-family: var(--drf-font-body); font-weight: 650; }
+.drf-ui .drf-hud-brand h1 { font-family: var(--drf-font-body); font-weight: 850; font-style: italic; letter-spacing: -.085em; line-height: 1; }
 .drf-ui :is(.drf-code,.drf-field-label) { letter-spacing: var(--drf-tracking-label); }
 .drf-ui :is(.drf-program-count,.drf-nav-index,.drf-zone-coordinate,.drf-channel,.drf-instrument-value) { font-family: var(--drf-font-mono); font-variant-numeric: tabular-nums; }
 .drf-ui .drf-readout-caption h3 { font-family: var(--drf-font-body); font-size: .9rem; line-height: 1.45; font-weight: 550; letter-spacing: 0; }

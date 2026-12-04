@@ -62,18 +62,12 @@ test('CV button is visible across all 5 stations at 1440, 390 and 320 with corre
             await browser.waitFor(`document.querySelector("[data-scene-root]")?.dataset.sceneZone === ${JSON.stringify(zone)}`, 80)
             await browser.frames()
           }
-          if (mobile) {
-            await browser.evaluate(`document.querySelector('.drf-hud-menu').open = true; true`)
-            await browser.frames()
-          }
           const info = await browser.evaluate(`(() => {
-            const mobile = ${mobile}
-            const link = document.querySelector(mobile ? '.drf-hud-menu-panel a.drf-cv-switch' : '.drf-hud-tools a.drf-cv-switch')
+            const link = document.querySelector('.drf-hud-tools a.drf-cv-switch')
             if (!link) return null
             const rect = link.getBoundingClientRect()
-            const panel = document.querySelector('.drf-hud-menu-panel')
-            const peers = mobile ? [] : ['.drf-collection-switch', '.drf-guide-switch', '.drf-recruiter-switch']
-              .map(sel => document.querySelector('.drf-hud-tools ' + sel)?.getBoundingClientRect())
+            const peers = ['.drf-hud-menu > summary', '.drf-hud-tools .drf-collection-switch', '.drf-hud-tools .drf-guide-switch', '.drf-hud-tools .drf-recruiter-switch']
+              .map(sel => document.querySelector(sel)?.getBoundingClientRect())
               .filter(Boolean)
             const overlapsPeer = peers.some(p => rect.left < p.right - 0.5 && rect.right > p.left + 0.5 && rect.top < p.bottom - 0.5 && rect.bottom > p.top + 0.5)
             return {
@@ -85,7 +79,6 @@ test('CV button is visible across all 5 stations at 1440, 390 and 320 with corre
               width: rect.width,
               height: rect.height,
               insideViewport: rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth + 0.5 && rect.bottom <= innerHeight + 0.5,
-              firstInMenu: mobile ? panel?.firstElementChild === link : true,
               overlapsPeer,
               overflow: document.documentElement.scrollWidth > innerWidth,
             }
@@ -98,13 +91,8 @@ test('CV button is visible across all 5 stations at 1440, 390 and 320 with corre
           assert.equal(info.ariaLabel, expectedAria[locale], `CV aria-label at ${width}/${locale}/${zone}`)
           assert.ok(info.width >= 44 && info.height >= 44, `CV target >= 44px at ${width}/${locale}/${zone} (${info.width}x${info.height})`)
           assert.equal(info.insideViewport, true, `CV inside viewport at ${width}/${locale}/${zone}`)
-          assert.equal(info.firstInMenu, true, `CV first item in mobile menu at ${width}/${locale}/${zone}`)
           assert.equal(info.overlapsPeer, false, `CV does not overlap toolbar peers at ${width}/${locale}/${zone}`)
           assert.equal(info.overflow, false, `no horizontal overflow at ${width}/${locale}/${zone}`)
-          if (mobile) {
-            await browser.evaluate(`document.querySelector('.drf-hud-menu').open = false; true`)
-            await browser.frames()
-          }
         }
       }
     }

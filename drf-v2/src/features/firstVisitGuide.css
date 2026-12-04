@@ -1,6 +1,6 @@
 /* Fila 27: first-visit guide. Same surface family as the showcase dialog; above it so a reopen never hides. */
-.drf-guide-icon { appearance: none; display: grid; place-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid #5d6d78; background: #0c1421d9; color: #eff4f5; cursor: pointer; }
-.drf-guide-icon:hover, .drf-guide-icon:focus-visible { border-color: #ea879a; }
+.drf-guide-icon { appearance: none; display: grid; place-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--hud-border, #737982); background: var(--hud-surface, #0e1115); color: var(--drf-white, #f5f5f3); cursor: pointer; }
+.drf-guide-icon:hover, .drf-guide-icon:focus-visible { border-color: var(--drf-white, #f5f5f3); }
 .drf-guide-icon:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .drf-guide-backdrop { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: #03070dbf; }
 .drf-guide-dialog { display: flex; flex-direction: column; gap: .7rem; width: min(440px, 100%); max-height: 100%; overflow: auto; padding: .8rem 1rem 1rem; background: #0b121cf7; border: 1px solid #2b3945; border-top: 3px solid #b82c45; color: #eff4f5; box-shadow: 0 18px 48px #000a; }
