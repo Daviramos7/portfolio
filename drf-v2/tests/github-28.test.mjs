@@ -87,11 +87,14 @@ test('browser: Stock links in Recruiter Mode (1440 / 390 / 320) and in the 320 p
     for (const [width, height, mobile] of [[1440, 900, false], [390, 844, true], [320, 640, true]]) for (const lang of ['pt', 'en']) {
       await b.viewport(width, height, mobile)
       await b.load(`/?lang=${lang}&mode=recruiter#garage`)
+      await b.waitFor(`!!document.querySelector('#drf-show-all-projects')`)
+      await b.click('#drf-show-all-projects')
       const card = `document.getElementById('drf-project-stock-data-pipeline')?.closest('.drf-project-card')`
       await b.waitFor(`!!${card}`)
       const found = await links(card)
       assert.ok(found.some(link => link.href === stockRepo && link.inside), `${width} ${lang} repo link ${JSON.stringify(found)}`)
       assert.ok(found.some(link => /streamlit\.app/.test(link.href) && link.inside), `${width} ${lang} demo link`)
+      await b.evaluate(`(() => { const el = (${card}).querySelector('.drf-recruiter-details'); el.open = true; return true })()`)
       const brief = await b.evaluate(`${card}.querySelector('.drf-recruiter-brief').innerText`)
       assert.match(brief, lang === 'pt' ? /Prova: .*\n?[\s\S]*Destaque: [\s\S]*Não é recomendação de investimento/ : /Shows: [\s\S]*Highlight: [\s\S]*Not investment advice/)
       assert.ok(await b.evaluate(`document.documentElement.scrollWidth <= innerWidth`), `${width} ${lang} no horizontal overflow`)

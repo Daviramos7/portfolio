@@ -14,11 +14,15 @@ export function validatePortfolioContent(content: PortfolioContent): void {
   const refs = (ids: readonly string[], available: Set<string>, label: string) => {
     if (ids.some(id => !available.has(id))) fail(`${label} references`)
   }
-  const url = (value: string | null, label: string, allowLocal = false) => {
+  const url = (value: string | null, label: string, { allowLocal = false, allowMailto = false } = {}) => {
     if (value === null || (allowLocal && value.startsWith('/') && !value.startsWith('//'))) return
-    try {
-      if (new URL(value).protocol !== 'https:') fail(`${label} URL protocol`)
-    } catch { fail(`${label} URL`) }
+    let parsed: URL
+    try { parsed = new URL(value) } catch { fail(`${label} URL`); return }
+    if (allowMailto && parsed.protocol === 'mailto:') {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parsed.pathname)) fail(`${label} URL`)
+      return
+    }
+    if (parsed.protocol !== 'https:') fail(`${label} URL protocol`)
   }
   if (content.schemaVersion !== 1) fail('schemaVersion')
   const zones = unique(content.zones, 'zone')
@@ -31,13 +35,13 @@ export function validatePortfolioContent(content: PortfolioContent): void {
   localized(content.profile.summary, 'profile summary')
   localized(content.profile.location, 'profile location')
   for (const value of [...content.profile.education, ...content.profile.interests]) localized(value, 'profile text')
-  url(content.profile.cvUrl, 'CV', true)
+  url(content.profile.cvUrl, 'CV', { allowLocal: true })
   if (content.profile.cvUrls) {
     localized(content.profile.cvUrls, 'CV URLs')
-    url(content.profile.cvUrls.pt, 'CV PT', true)
-    url(content.profile.cvUrls.en, 'CV EN', true)
+    url(content.profile.cvUrls.pt, 'CV PT', { allowLocal: true })
+    url(content.profile.cvUrls.en, 'CV EN', { allowLocal: true })
   }
-  for (const link of content.profile.contactLinks) { localized(link.label, link.id); url(link.url, link.id) }
+  for (const link of content.profile.contactLinks) { localized(link.label, link.id); url(link.url, link.id, { allowMailto: true }) }
   for (const zone of content.zones) { localized(zone.label, zone.id); localized(zone.summary, zone.id) }
   for (const entry of content.projects) {
     for (const value of [entry.title, entry.subtitle, entry.summary, entry.problem, entry.contribution, entry.productStatus, entry.notice, ...entry.highlights, ...entry.decisions, ...entry.results, ...entry.limitations, ...entry.recruiterBrief]) localized(value, entry.id)
@@ -69,7 +73,7 @@ export function validatePortfolioContent(content: PortfolioContent): void {
   for (const entry of content.media) {
     localized(entry.alt, entry.id)
     localized(entry.credit, entry.id)
-    url(entry.src, entry.id, true)
+    url(entry.src, entry.id, { allowLocal: true })
     if (!entry.licenseRef.trim()) fail(`${entry.id} license`)
   }
 }

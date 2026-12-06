@@ -242,7 +242,9 @@ try {
     const publicBytes=await readFile(join('public',portfolioContent.profile.cvUrl.replace(/^\//,'')))
     const publicHash=await evaluate(`fetch(${JSON.stringify(portfolioContent.profile.cvUrl)}).then(r=>r.arrayBuffer()).then(b=>crypto.subtle.digest('SHA-256',b)).then(h=>[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join(''))`)
     check(publicHash===createHash('sha256').update(publicBytes).digest('hex'),'existing public PDF GET preserves canonical bytes')
-    check(await evaluate('!document.querySelector(".drf-case-tab-list") && document.querySelectorAll(".drf-dossiers .drf-project-card").length===8'),'Recruiter preserves eight linear cases (Stock in the short owner format, fila 28)')
+    await evaluate('document.querySelector("#drf-show-all-projects").scrollIntoView({block:"center"});true'); await click('#drf-show-all-projects')
+    await waitFor('document.querySelectorAll(".drf-recruiter-projects .drf-project-card").length===8')
+    check(await evaluate('!document.querySelector(".drf-case-tab-list") && document.querySelectorAll(".drf-recruiter-projects .drf-project-card").length===8'),'Recruiter preserves all eight cases behind View all (M32)')
   }
   await writeFile(directory+'/'+phase+'-identity-results.json',JSON.stringify({checks,errors,fonts,fontResponses},null,2))
   check(errors.length===0,'no console/network errors: '+JSON.stringify(errors))

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import type { PortfolioShellProps, Project } from '../contracts/index.ts'
 import { CaseWorkbench } from '../components/drf/CaseWorkbench.tsx'
@@ -29,6 +29,7 @@ export function PortfolioShell({ content, state, actions, children }: PortfolioS
   const { openerRef, headingRef, close } = useReadingFocus({ state, actions })
   const readingActions = useRecruiterContext({ state, actions })
   const uiActions = { ...actions, ...readingActions }
+  const [showAllProjects, setShowAllProjects] = useState(false)
 
   const onProject = (project: Project, trigger: HTMLButtonElement) => {
     openerRef.current = trigger
@@ -49,7 +50,7 @@ export function PortfolioShell({ content, state, actions, children }: PortfolioS
   const failed = state.renderStatus === 'error' || state.renderStatus === 'unavailable'
 
   return <div className="drf-ui" data-view-mode={state.mode} data-reduced-motion={state.reducedMotion} data-reading-open={state.panelOpen} lang={state.locale}>
-    {recruiter ? <RecruiterView content={content} state={state} actions={uiActions} onProject={onProject} /> : <>
+    {recruiter ? <RecruiterView content={content} state={state} actions={uiActions} showAllProjects={showAllProjects} onToggleAllProjects={() => setShowAllProjects(all => !all)} /> : <>
       <div className="drf-immersive-stage">{children}</div>
       <a className="drf-skip" href="#drf-reading" onClick={event => { event.preventDefault(); inspect(document.getElementById('drf-inspect') as HTMLButtonElement) }}>{t.skip}</a>
       <ImmersiveHud content={content} state={state} actions={uiActions} program={program} onChoose={onChoose} onInspect={inspect} onClose={close} />

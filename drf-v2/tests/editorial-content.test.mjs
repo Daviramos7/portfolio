@@ -7,6 +7,7 @@ import { portfolioContent } from '../src/content/portfolio.ts'
 test('owner-confirmed contact and education are bilingual and public CV stays unchanged', () => {
   const profile = portfolioContent.profile
   assert.equal(profile.contactLinks.find(link => link.id === 'linkedin').url, 'https://www.linkedin.com/in/daviramosferreira')
+  assert.deepEqual(profile.contactLinks.find(link => link.id === 'email'), { id: 'email', label: { pt: 'E-mail', en: 'Email' }, url: 'mailto:daviramoswork@gmail.com' })
   assert.match(profile.education[0].pt, /6º período.*dezembro de 2027/)
   assert.match(profile.education[0].en, /6th semester.*December 2027/)
   assert.equal(profile.cvUrl, '/cv/Davi-Ramos-Ferreira-public-2026.pdf')

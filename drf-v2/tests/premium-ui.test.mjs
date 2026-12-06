@@ -129,7 +129,7 @@ try {
   }
   for (const project of portfolioContent.projects) {
     await choose(project.id)
-    check(await evaluate(`document.querySelector('.drf-program-identity').dataset.programId === ${JSON.stringify(project.id)} && document.querySelector('.drf-program-evidence').dataset.pending === ${JSON.stringify(String(project.contentStatus === 'pending-evidence'))}`), 'canonical identity and qualification ' + project.id)
+    check(await evaluate(`document.querySelector('.drf-program-identity').dataset.programId === ${JSON.stringify(project.id)} && !document.querySelector('.drf-program-identity .drf-program-evidence')`), 'canonical identity without first-layer evidence stamp ' + project.id)
   }
   check(await evaluate('document.querySelector("canvas") === window.__premiumCanvas'), 'selection preserves mounted canvas')
   await evaluate('document.querySelector(".drf-program-selector button:last-child").focus();true')
@@ -139,7 +139,7 @@ try {
   await click('#drf-inspect')
   await waitFor('!!document.querySelector("#drf-reading-title")')
   check(await evaluate('document.querySelector("canvas") === window.__premiumCanvas'), 'reading preserves mounted canvas')
-  check(await evaluate('document.querySelector(".drf-workstation-heading .drf-program-evidence")?.textContent === document.querySelector(".drf-program-identity .drf-program-evidence").lastElementChild.textContent'), 'dossier and identity share canonical evidence without duplicate qualification')
+  check(await evaluate(`document.querySelector(".drf-workstation-heading .drf-program-evidence")?.textContent?.includes(${JSON.stringify(String(portfolioContent.projects[0].evidenceIds.length))})`), 'dossier heading shows canonical evidence count after opening case')
   await key('Escape')
   await waitFor('!document.querySelector("#drf-reading")')
   await frames()

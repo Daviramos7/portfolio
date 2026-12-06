@@ -67,7 +67,6 @@
 .drf-status-indicator { width: 6px; height: 6px; background: var(--drf-metal); flex-shrink: 0; }
 .drf-status-indicator[data-ready=true] { background: var(--drf-white); }
 .drf-hud-credit { padding: 8px 10px; background: var(--hud-surface); }
-.drf-hud-fiction { padding: 6px 10px; background: var(--hud-surface); font-size: .68rem; color: var(--drf-metal); margin: 0; }
 .drf-scene-notice { position: absolute; z-index: 1; top: 50%; left: 50%; transform: translate(-50%,-50%); width: min(440px,calc(100% - 32px)); padding: 24px; border: 1px solid var(--hud-border); background: var(--hud-surface); }
 .drf-scene-notice > :is(p,h2) { margin-bottom: 16px; }
 .drf-ui .drf-scene-notice h2 { font-size: 1.5rem; }
