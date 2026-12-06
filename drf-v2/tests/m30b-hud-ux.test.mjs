@@ -15,25 +15,22 @@ test('M30b: brand, gear panel, language, grouped Collection/?, equal CV/Recruite
       for (const locale of ['pt', 'en']) {
         await browser.load(`/?lang=${locale}&mode=immersive&m30b=${width}-${locale}#garage`, { reduced: true })
 
-        // 1. Brand shows only "DRF"; fictional team disclaimer stays in footer (accessible to SR); name visible on mobile.
+        // 1. Brand shows only "DRF"; M32 removed fictional team disclaimer from garage footer; author name stays visible on mobile.
         const brand = await browser.evaluate(`(() => {
           const b = document.querySelector('.drf-hud-brand')
           const fiction = document.querySelector('.drf-hud-fiction')
           const credit = document.querySelector('.drf-hud-credit')
           const cRect = credit?.getBoundingClientRect()
-          const fStyle = fiction ? getComputedStyle(fiction) : null
           return {
             brandText: b?.textContent?.trim(),
-            fictionText: fiction?.textContent?.trim(),
-            fictionAccessible: !!fiction && fiction.getAttribute('aria-hidden') !== 'true' && fStyle?.display !== 'none' && fStyle?.visibility !== 'hidden',
+            hasFiction: !!fiction,
             creditText: credit?.textContent?.trim(),
             creditVisible: !!credit && credit.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && cRect.top >= 0 && cRect.bottom <= innerHeight,
             overflow: document.documentElement.scrollWidth > innerWidth,
           }
         })()`)
         assert.equal(brand.brandText, 'DRF', `brand shows only DRF at ${width}/${locale}`)
-        assert.equal(brand.fictionAccessible, true, `fictional team notice accessible in footer at ${width}/${locale}`)
-        assert.ok(brand.fictionText && brand.fictionText.length > 0, `fictional team notice non-empty at ${width}/${locale}`)
+        assert.equal(brand.hasFiction, false, `fictional team notice removed from garage footer (M32) at ${width}/${locale}`)
         assert.ok(brand.creditText?.includes('Davi Ramos Ferreira'), `author name present at ${width}/${locale}`)
         assert.equal(brand.creditVisible, true, `author name visible on first screen at ${width}/${locale}`)
         assert.equal(brand.overflow, false, `no horizontal overflow at ${width}/${locale}`)
@@ -232,7 +229,7 @@ test('M30b: brand, gear panel, language, grouped Collection/?, equal CV/Recruite
         assert.equal(recruiter.h1Text, 'Davi Ramos Ferreira', `Recruiter h1 shows Davi's name at ${width}/${locale}`)
         assert.equal(recruiter.h1Visible, true, `Recruiter h1 visible below sticky header at ${width}/${locale}`)
         assert.equal(recruiter.cvVisible, true, `Recruiter CV button visible on landing at ${width}/${locale}`)
-        assert.ok(recruiter.teamText && recruiter.teamText.length > 0, `Recruiter fictional team disclaimer present at ${width}/${locale}`)
+        assert.equal(recruiter.teamText, undefined, `Recruiter fictional team disclaimer removed (M32) at ${width}/${locale}`)
         assert.equal(recruiter.overflow, false, `no Recruiter overflow at ${width}/${locale}`)
 
         // Navigating to a section inside Recruiter does not clip heading focus outline behind sticky header.

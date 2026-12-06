@@ -74,6 +74,12 @@ test('content boundary rejects broken references, metric ownership and non-finit
   const missingResultTranslation = structuredClone(portfolioContent)
   missingResultTranslation.projects[0].results[0].en = ' '
   assert.throws(() => validatePortfolioContent(missingResultTranslation), /PT\/EN/)
+  const invalidMailto = structuredClone(portfolioContent)
+  invalidMailto.profile.contactLinks[0].url = 'mailto:not-an-email'
+  assert.throws(() => validatePortfolioContent(invalidMailto), /URL/)
+  const mailtoOutsideContacts = structuredClone(portfolioContent)
+  mailtoOutsideContacts.projects[0].repositoryUrl = 'mailto:daviramoswork@gmail.com'
+  assert.throws(() => validatePortfolioContent(mailtoOutsideContacts), /URL protocol/)
 })
 
 test('URL preferences override storage; malformed and unrelated targets fall back safely', () => {

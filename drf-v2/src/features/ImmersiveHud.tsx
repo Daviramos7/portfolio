@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp, Crosshair, Download, Globe, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronUp, Crosshair, Download, Globe, SlidersHorizontal, X } from 'lucide-react'
 import type { PortfolioShellProps, Project } from '../contracts/index.ts'
 import { cvUrlFor } from '../content/portfolio.ts'
 import { uiLabels } from './uiLabels.ts'
 import { EnvironmentControls } from './EnvironmentControls.tsx'
-import { ProgramIdentity } from '../components/drf/ProgramIdentity.tsx'
-import { ProgramContext } from '../components/drf/ProgramContext.tsx'
 import { useCompactHud } from '../hooks/ui/useCompactHud.ts'
 import { closeDetailsOnEscape } from './detailsEscape.ts'
 import { CollectionButton, ShowcaseOverlay } from './ShowcaseOverlay.tsx'
@@ -155,7 +153,18 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
         <span className="drf-program-count">{inGarage ? programCount : `0${zoneIndex + 1} / 05`}</span>
         </>}
       </div>
-      {inGarage && program && <ProgramIdentity project={program} locale={state.locale} index={projectIndex} total={content.projects.length} />}
+      {inGarage && program && (
+        <div className="drf-program-identity" data-program-id={program.id}>
+          <h2 className="drf-program-title" aria-live="polite" aria-atomic="true">
+            <span key={`${program.id}/${state.locale}`}>{program.title[state.locale]}</span>
+          </h2>
+          <div className="drf-program-position" aria-hidden="true">
+            {Array.from({ length: content.projects.length }, (_, position) => (
+              <span key={position} data-active={position === projectIndex} />
+            ))}
+          </div>
+        </div>
+      )}
       <div className="drf-showcase-command">
       {inGarage && program ? <>
         <div className="drf-program-selector" role="group" aria-label={t.chooseProgram}>
@@ -170,12 +179,27 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
         {state.panelOpen ? <X size={16} aria-hidden="true" /> : <Crosshair size={16} aria-hidden="true" />}
       </button>
       </div>
-      {inGarage && program && <ProgramContext project={program} locale={state.locale} reading={state.panelOpen} onInspect={onInspect} />}
+      {inGarage && program && (
+        <div className="drf-program-context" hidden={state.panelOpen}>
+          <div className="drf-program-context-copy">
+            <p className="drf-program-summary">{program.summary[state.locale]}</p>
+            {program.technologies.length > 0 && (
+              <ul className="drf-program-stack" aria-label={t.stack}>
+                {program.technologies.slice(0, 4).map(technology => <li key={technology}>{technology}</li>)}
+              </ul>
+            )}
+          </div>
+          <div className="drf-program-context-actions">
+            <button id="drf-open-case" type="button" onClick={event => onInspect(event.currentTarget)}>{t.openProject}<ArrowUpRight size={14} aria-hidden="true" /></button>
+            {program.repositoryUrl && <a href={program.repositoryUrl} target="_blank" rel="noopener noreferrer">{t.repository}<ArrowUpRight size={14} aria-hidden="true" /></a>}
+            {program.demoUrl && <a href={program.demoUrl} target="_blank" rel="noopener noreferrer">{t.demoShort}<ArrowUpRight size={14} aria-hidden="true" /></a>}
+          </div>
+        </div>
+      )}
     </section>
 
     <footer className="drf-hud-status">
       <p className="drf-scene-status" role="status"><span className="drf-status-indicator" data-ready={state.renderStatus === 'ready'} aria-hidden="true" />{sceneLabel}</p>
-      <p className="drf-hud-fiction">{t.fiction}</p>
       <span className="drf-hud-credit"><span className="drf-hud-credit-prefix">{t.by} </span>{content.profile.name}</span>
     </footer>
   </>

@@ -46,7 +46,7 @@ export function useRecruiterContext({ state, actions }: Pick<PortfolioShellProps
       } else if (!before?.recruiter) {
         // M30b (UX-01): ao entrar no Recruiter Mode sem posição salva, mostrar primeiro o h1, resumo e botão do CV.
         window.scrollTo({ top: 0, behavior: 'instant' })
-        document.getElementById('drf-recruiter-title')?.focus({ preventScroll: true })
+        if (before) document.getElementById('drf-recruiter-title')?.focus({ preventScroll: true })
       } else readTarget(target)
       capture()
     })

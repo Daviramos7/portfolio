@@ -56,6 +56,12 @@ const labels = {
     garageShort: 'Garagem', telemetryShort: 'Dados', pitShort: 'Pit Wall', driverShort: 'Piloto', strategyShort: 'Estratégia',
     zonePosition: 'Zona', cvLabel: 'Leitura para recrutadores',
     sceneIdle: 'Cena em preparação', sceneLoading: 'Carregando cena', sceneUnavailable: 'Cena indisponível', sceneError: 'Falha da cena',
+    recruiterHeadline: 'Engenharia de Dados · Ciência da Computação, Uninassau 2027 · Recife',
+    recruiterOverview: 'Início', recruiterExperience: 'Experiência', recruiterProjects: 'Projetos', recruiterStack: 'Stack', recruiterContact: 'Contato',
+    viewDetails: 'Ver detalhes', showAllProjects: 'Ver todos os projetos', showFeaturedProjects: 'Mostrar apenas destaques',
+    stackData: 'Dados', stackBackend: 'Backend', stackFrontend: 'Frontend', stackTools: 'Ferramentas',
+    demoShort: 'Demo', viewDecisionsLimits: 'Ver decisões e limites',
+    techSensors: 'Sensores',
   },
   en: {
     caseOverview: 'Case', caseEngineering: 'Engineering', caseEvidence: 'Evidence', caseNavigation: 'Case sections',
@@ -112,6 +118,12 @@ const labels = {
     garageShort: 'Garage', telemetryShort: 'Data', pitShort: 'Pit Wall', driverShort: 'Driver', strategyShort: 'Strategy',
     zonePosition: 'Zone', cvLabel: 'Recruiter reading',
     sceneIdle: 'Scene in preparation', sceneLoading: 'Loading scene', sceneUnavailable: 'Scene unavailable', sceneError: 'Scene failed',
+    recruiterHeadline: 'Data Engineering · Computer Science, Uninassau 2027 · Recife',
+    recruiterOverview: 'Overview', recruiterExperience: 'Experience', recruiterProjects: 'Projects', recruiterStack: 'Stack', recruiterContact: 'Contact',
+    viewDetails: 'View details', showAllProjects: 'View all projects', showFeaturedProjects: 'Show featured only',
+    stackData: 'Data', stackBackend: 'Backend', stackFrontend: 'Frontend', stackTools: 'Tools',
+    demoShort: 'Demo', viewDecisionsLimits: 'View decisions and limits',
+    techSensors: 'Sensors',
   },
 } as const
 

@@ -106,7 +106,7 @@ try {
       return {title:root.querySelector('.drf-program-title').textContent,summary:root.querySelector('.drf-program-summary').textContent,stack:[...root.querySelectorAll('.drf-program-stack li')].map(e=>e.textContent),links:[...root.querySelectorAll('.drf-program-context-actions a')].map(e=>e.getAttribute('href')),height:rect.height,tagSize:parseFloat(getComputedStyle(root.querySelector('.drf-program-stack li')).fontSize),visible:elements.every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.top>=rect.top&&r.bottom<=rect.bottom&&r.left>=rect.left&&r.right<=rect.right&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})}
     })()`)
     check(result.title===project.title[locale]&&result.summary===project.summary[locale],label+' canonical title/summary')
-    check(JSON.stringify(result.stack)===JSON.stringify(project.technologies.slice(0,6)),label+' card technologies (first 6)')
+    check(JSON.stringify(result.stack)===JSON.stringify(project.technologies.slice(0,4)),label+' card technologies (first 4)')
     check(JSON.stringify(result.links)===JSON.stringify([project.repositoryUrl,project.demoUrl].filter(Boolean)),label+' exact real links')
     check(result.visible&&result.tagSize>=13,label+' visible and readable context')
     check(await noOverflow(),label+' no overflow')
@@ -155,7 +155,7 @@ try {
       }
       await click('.drf-recruiter-switch');await waitFor('document.querySelector(".drf-ui").dataset.viewMode==="recruiter"')
       await evaluate('scrollTo(0,0);true');await shot('recruiter-'+width+'-'+locale)
-      check(await evaluate('[...document.querySelectorAll(".drf-dossiers>.drf-project-card")].every(card=>card.querySelectorAll(":scope > .drf-card-top .drf-tag, :scope > .drf-project-detail > .drf-tag").length===1)'),'single qualification per Recruiter case, metric states preserved')
+      check(await evaluate('[...document.querySelectorAll(".drf-recruiter-projects > .drf-project-card")].every(card=>!card.querySelector(":scope > .drf-card-top .drf-tag") && card.querySelectorAll(":scope > .drf-chips li").length<=4)'),'lean Recruiter cards without first-layer qualification badge and <= 4 tags')
       check(await noOverflow(),'Recruiter no overflow')
     }
   }

@@ -48,6 +48,7 @@ const baselineContent: PortfolioContent = {
     contactLinks: [
       { id: 'github', label: text('GitHub', 'GitHub'), url: github },
       { id: 'linkedin', label: text('LinkedIn', 'LinkedIn'), url: 'https://www.linkedin.com/in/daviramosferreira' },
+      { id: 'email', label: text('E-mail', 'Email'), url: 'mailto:daviramoswork@gmail.com' },
       { id: 'instagram', label: text('Dados com Davi', 'Dados com Davi'), url: 'https://www.instagram.com/dadoscomdavi/' },
     ],
   },
