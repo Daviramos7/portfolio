@@ -66,8 +66,8 @@ const baselineContent: PortfolioContent = {
       id: 'recife-public-budget',
       title: text('Orçamento Público do Recife: dados prontos para agentes de IA', 'Recife Public Budget: data ready for AI agents'),
       summary: text(
-        'Pipeline de dados, API e agente de IA que responde perguntas sobre receitas e despesas da Prefeitura do Recife, sem inventar números.',
-        'Data pipeline, API and AI agent that answers questions about the City of Recife\'s revenue and spending without making up numbers.',
+        'Pipeline, API e agente de IA que respondem sobre o orçamento do Recife sem inventar números.',
+        'Pipeline, API and AI agent answering questions on Recife\'s budget without making up numbers.',
       ),
       problem: text(
         'Os dados de orçamento são públicos, mas responder "quanto foi arrecadado de IPTU?" exige baixar CSVs de 86 MB e entender a classificação orçamentária. Um LLM sozinho inventa esses números.',
@@ -103,8 +103,8 @@ const baselineContent: PortfolioContent = {
       id: 'mushmc-bedwars-etl',
       title: text('MushMC BedWars ETL', 'MushMC BedWars ETL'),
       summary: text(
-        'Pipeline ETL ponta a ponta que transforma logs brutos de partidas de BedWars do servidor MushMC (Minecraft 1.8.9) em tabelas analíticas, CSV e gráficos gerados automaticamente.',
-        'End-to-end ETL pipeline that turns raw BedWars match logs from the MushMC server (Minecraft 1.8.9) into analytical tables, CSV and automatically generated charts.',
+        'ETL que transforma logs de partidas de BedWars em tabelas, CSV e gráficos automáticos.',
+        'ETL turning raw BedWars match logs into analytical tables, CSV and automatic charts.',
       ),
       problem: text(
         'Os logs das partidas são texto não estruturado em Windows-1252, e um mesmo arquivo pode acumular várias partidas. Compras, kills, mortes e camas destruídas precisam ser extraídas e separadas por partida antes de qualquer análise.',
@@ -134,8 +134,8 @@ const baselineContent: PortfolioContent = {
       id: 'municipal-revenue-platform',
       title: text('Plataforma de Análise de Receitas Municipais', 'Municipal Revenue Analytics Platform'),
       summary: text(
-        'Estudo de caso sanitizado de uma plataforma profissional para ingestão, tratamento e análise de receitas municipais, com dashboards, comparações temporais e automação de dados.',
-        'A sanitized case study of a professional platform for municipal revenue ingestion, processing, and analysis, featuring dashboards, time-based comparisons, and data automation.',
+        'Estudo de caso de uma plataforma de ingestão e análise de receitas municipais, com dashboards.',
+        'Case study of a municipal revenue ingestion and analytics platform, with dashboards.',
       ),
       technologies: ['Angular', 'FastAPI', 'Python', 'Pandas', 'ETL'],
       relatedZones: ['garage', 'pit-wall', 'strategy-room'],
@@ -144,7 +144,7 @@ const baselineContent: PortfolioContent = {
     project({
       id: 'atleta-hibrido',
       title: text('Atleta Híbrido', 'Atleta Híbrido'),
-      summary: text('Aplicação para organizar treino, alimentação, hidratação e recuperação, com consolidação de registros manuais e importados e origem explícita.', 'Application for organizing training, nutrition, hydration and recovery, consolidating manual and imported records with explicit provenance.'),
+      summary: text('App que reúne treino, alimentação, hidratação e recuperação, com registros manuais e importados.', 'App bringing training, nutrition, hydration and recovery together, from manual and imported records.'),
       technologies: ['React', 'TypeScript', 'Supabase', 'PostgreSQL', 'Kotlin', 'Android Bridge', 'Health Connect'],
       repositoryUrl: `${github}/AtletaHib`,
       demoUrl: 'https://atleta-hib.vercel.app',
@@ -156,7 +156,7 @@ const baselineContent: PortfolioContent = {
     project({
       id: 'brasilscore',
       title: text('BrasilScore', 'BrasilScore'),
-      summary: text('Aplicação acadêmica colaborativa para consultar clubes e classificação da Série A, com busca e favoritos locais demonstrativos.', 'Collaborative academic application for browsing Série A clubs and standings, with search and local demo favorites.'),
+      summary: text('App acadêmico em grupo pra consultar clubes e a classificação da Série A.', 'Group academic app to browse clubs and the Brazilian Série A table.'),
       technologies: ['HTML', 'CSS', 'JavaScript', 'Vite', 'Node.js', 'Express', 'API REST'],
       repositoryUrl: `${github}/BrasilScore`,
       evidenceIds: ['brasilscore-readme'],
@@ -167,8 +167,9 @@ const baselineContent: PortfolioContent = {
     project({
       id: 'horta-inteligente',
       title: text('Horta Inteligente', 'Smart Garden'),
-      summary: text('Projeto com ESP32, MQTT e sensores, conforme informação fornecida por Davi. Documentação em validação.', 'A project using ESP32, MQTT, and sensors, as described by Davi. Documentation is being verified.'),
+      summary: text('Irrigação automática com ESP32: sensores decidem a rega, com painéis local e online via MQTT.', 'Automatic ESP32 irrigation: sensors decide when to water, with local and online MQTT dashboards.'),
       technologies: ['ESP32', 'MQTT', 'Sensores / Sensors'],
+      repositoryUrl: `${github}/horta-inteligente-esp32`,
       contentStatus: 'pending-evidence',
       evidenceIds: ['horta-user-brief'],
       limitations: [text('Material específico ainda não verificado. Funcionalidades, implantação, tipos de sensores e resultados permanecem não confirmados.', 'Project-specific materials have not yet been verified. Features, deployment, sensor types, and results remain unconfirmed.')],
@@ -228,7 +229,7 @@ const baselineContent: PortfolioContent = {
     project({
       id: 'spfc-analysis',
       title: text('Análise de Dados — SPFC', 'Data Analysis — SPFC'),
-      summary: text('Automação para coletar e normalizar estatísticas públicas do SPFC, analisar desempenho por 90 minutos e disciplina e produzir CSV e gráficos.', 'Automation for collecting and normalizing public SPFC statistics, analyzing per-90 performance and discipline, and producing CSV and charts.'),
+      summary: text('Automação que coleta estatísticas públicas do SPFC e gera análises por 90 minutos, CSV e gráficos.', 'Automation collecting public SPFC stats into per-90 analysis, CSV and charts.'),
       technologies: ['Python', 'Selenium', 'Pandas', 'Matplotlib'],
       repositoryUrl: `${github}/Projeto-SPFC`,
     }),
