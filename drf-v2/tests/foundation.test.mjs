@@ -46,9 +46,10 @@ test('catalogue preserves eight bilingual records and scoped execution evidence'
   }
   assert.equal(portfolioContent.projects.find(project => project.id === 'brasilscore').contribution, null)
   const horta = portfolioContent.projects.find(project => project.id === 'horta-inteligente')
-  assert.equal(horta.contentStatus, 'pending-evidence')
+  assert.equal(horta.contentStatus, 'reviewed')
   assert.equal(horta.productStatus, null)
   assert.equal(horta.repositoryUrl, 'https://github.com/Daviramos7/horta-inteligente-esp32')
+  assert.deepEqual(horta.limitations, [])
   assert.deepEqual(horta.metricIds, [])
   assert.equal(portfolioContent.experiences[0].start, null)
   assert.equal(portfolioContent.experiences[0].isCurrent, null)
