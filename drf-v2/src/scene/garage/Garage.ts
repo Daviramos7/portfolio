@@ -202,7 +202,10 @@ export function createGarage(r: Resources) {
   screen(garage,'garage',[2.4,1.2],[-8.045,2.3,-3]).object.rotation.y=Math.PI/2
 
   // Functional ventilation and a slow instrumentation sweep: the renderer owns their one clock.
-  const fanAssembly = new Group(); fanAssembly.position.set(-8.03, 3.72, -.15); fanAssembly.rotation.y = Math.PI / 2
+  // M35: mounted clear of the left-wall cyan lights, ceiling trusses and wall rail/pillars.
+  const fanScale = .72
+  const fanAssembly = new Group(); fanAssembly.name = 'graphite-fan'
+  fanAssembly.position.set(-8.15, 3.2, -1); fanAssembly.rotation.y = Math.PI / 2; fanAssembly.scale.setScalar(fanScale)
   const fan = new Group(); fanAssembly.add(fan)
   // Fila 25: dark graphite rim and blades so the fan reads against the pale wall; brushed hub keeps a metal glint.
   const graphite = r.material(new MeshPhysicalMaterial({ color: '#23282e', metalness: .78, roughness: .38, envMapIntensity: .85, clearcoat: .3, clearcoatRoughness: .35 }))
@@ -222,12 +225,12 @@ export function createGarage(r: Resources) {
     falloff.addColorStop(0, 'rgba(0,0,0,.55)'); falloff.addColorStop(.62, 'rgba(0,0,0,.28)'); falloff.addColorStop(1, 'rgba(0,0,0,0)')
     shadowCtx.fillStyle = falloff; shadowCtx.fillRect(0, 0, 128, 128)
   }
-  const fanShadow = r.mesh(garage, r.geometry(new PlaneGeometry(1.5, 1.5)), r.material(new MeshBasicMaterial({ map: r.texture(new CanvasTexture(shadowCanvas)), transparent: true, depthWrite: false, opacity: .8 })), [-8.29, 3.66, -.12])
+  const fanShadow = r.mesh(garage, r.geometry(new PlaneGeometry(1.5 * fanScale, 1.5 * fanScale)), r.material(new MeshBasicMaterial({ map: r.texture(new CanvasTexture(shadowCanvas)), transparent: true, depthWrite: false, opacity: .8 })), [-8.29, 3.16, -.98])
   fanShadow.rotation.y = Math.PI / 2; fanShadow.castShadow = fanShadow.receiveShadow = false; fanShadow.name = 'fan-contact-shadow'
   const personal=createPersonalDetails(r);garage.add(personal.root)
   const eggs=createEasterEggs(r);garage.add(eggs.root)
-  const fanRing = r.mesh(garage, r.geometry(new TorusGeometry(.48, .055, 10, 40)), graphite, [-8, 3.72, -.15])
-  fanRing.rotation.y = Math.PI / 2; fanRing.castShadow = false
+  const fanRing = r.mesh(garage, r.geometry(new TorusGeometry(.48, .055, 10, 40)), graphite, [-8.12, 3.2, -1])
+  fanRing.name = 'graphite-fan-ring'; fanRing.rotation.y = Math.PI / 2; fanRing.scale.setScalar(fanScale); fanRing.castShadow = false
   const projected = new Vector3(), fanWorld = new Vector3()
   function updateAmbient(timeMs: number, camera: Camera) {
     const inView = (point: Vector3) => { projected.copy(point).project(camera);return projected.z>-1&&projected.z<1&&Math.abs(projected.x)<1.15&&Math.abs(projected.y)<1.15 }

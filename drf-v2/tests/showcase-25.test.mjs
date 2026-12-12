@@ -4,6 +4,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { Box3, Mesh } from 'three'
+import { createResources } from '../src/scene/garage/resources.ts'
+import { createGarage } from '../src/scene/garage/Garage.ts'
 import { showcaseItems, showcaseIdForEgg } from '../src/scene/showcase/showcaseCatalog.ts'
 import { openBrowser } from './cdpBrowser.mjs'
 
@@ -37,6 +40,42 @@ test('room: graphite fan with contact shadow, DRF monogram instead of 360, marke
   assert.match(garage, /color: '#23282e'/); assert.match(garage, /fan-contact-shadow/); assert.match(garage, /CylinderGeometry\(\.075/)
   assert.doesNotMatch(details, /fillText\('360'/); assert.match(details, /fillText\('DRF'/); assert.doesNotMatch(details, /pt:'360/)
   assert.match(framing, /'pit-wall': \{[^}]*anchor: \[6\.95, 1\.3, -4\.6\]/)
+})
+
+test('room: graphite fan bounding box clears cyan lights, ceiling trusses, wall rails and fixtures', () => {
+  const previousDocument = globalThis.document
+  globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => null }), baseURI: 'http://local/' }
+  const r = createResources()
+  try {
+    const { garage } = createGarage(r)
+    garage.updateMatrixWorld(true)
+    const fanAssembly = garage.getObjectByName('graphite-fan')
+    const fanRing = garage.getObjectByName('graphite-fan-ring')
+    const fanShadow = garage.getObjectByName('fan-contact-shadow')
+    assert.ok(fanAssembly && fanRing && fanShadow, 'fan parts and contact shadow exist')
+    const fanParts = new Set([fanRing, fanShadow])
+    fanAssembly.traverse(obj => fanParts.add(obj))
+    const fanBox = new Box3().setFromObject(fanAssembly).union(new Box3().setFromObject(fanRing))
+    assert.ok(!fanBox.isEmpty(), 'fan has non-empty bounding box')
+    // Contact shadow stays mounted on the left wall face directly behind the fan.
+    assert.ok(Math.abs(fanShadow.position.x - (-8.29)) < 1e-6)
+    assert.ok(Math.abs(fanShadow.position.y - fanAssembly.position.y) < .1)
+    assert.ok(Math.abs(fanShadow.position.z - fanAssembly.position.z) < .1)
+    const structural = new Set([r.palette.light, r.palette.taskLight, r.palette.structure, r.palette.metal, r.palette.black, r.palette.panel])
+    const checked = new Box3()
+    let compared = 0
+    garage.traverse(obj => {
+      if (!(obj instanceof Mesh) || fanParts.has(obj) || !structural.has(obj.material)) return
+      compared++
+      checked.setFromObject(obj)
+      assert.equal(fanBox.intersectsBox(checked), false, `fan intersects ${obj.name || 'mesh'} at [${checked.min.toArray().map(n => n.toFixed(2))}]..[${checked.max.toArray().map(n => n.toFixed(2))}]`)
+    })
+    assert.ok(compared > 20, 'checked cyan lights, trusses and wall fixtures')
+  } finally {
+    r.dispose()
+    if (previousDocument === undefined) delete globalThis.document
+    else globalThis.document = previousDocument
+  }
 })
 
 test('showcase overlay in the browser (1440 / 390 / 320, four quality levels, reduced motion)', { timeout: 240000 }, async () => {
