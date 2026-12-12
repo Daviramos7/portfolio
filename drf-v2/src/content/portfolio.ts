@@ -168,11 +168,13 @@ const baselineContent: PortfolioContent = {
       id: 'horta-inteligente',
       title: text('Horta Inteligente', 'Smart Garden'),
       summary: text('Irrigação automática com ESP32: sensores decidem a rega, com painéis local e online via MQTT.', 'Automatic ESP32 irrigation: sensors decide when to water, with local and online MQTT dashboards.'),
+      problem: text(
+        'Protótipo que rega sozinho um vaso de cacto: o ESP32 lê a umidade do solo, a temperatura e a umidade do ar e aciona uma minibomba por relé. A rega funciona sem internet, e um painel online via MQTT mostra os dados e permite regar à distância.',
+        'A prototype that waters a potted cactus on its own. An ESP32 reads soil moisture, air temperature and humidity, then drives a mini pump through a relay. Watering works offline, and an online MQTT panel shows live data and allows remote watering.',
+      ),
       technologies: ['ESP32', 'MQTT', 'Sensores / Sensors'],
       repositoryUrl: `${github}/horta-inteligente-esp32`,
-      contentStatus: 'pending-evidence',
       evidenceIds: ['horta-user-brief'],
-      limitations: [text('Material específico ainda não verificado. Funcionalidades, implantação, tipos de sensores e resultados permanecem não confirmados.', 'Project-specific materials have not yet been verified. Features, deployment, sensor types, and results remain unconfirmed.')],
     }),
     // v2 text from the owner's doc "stock_data_pipeline v2 — Portfólio DRF (PT/EN)" of 2026-11-22, summarized
     // without new claims. Do not write that it runs daily until the owner confirms the scheduled run.
@@ -257,7 +259,7 @@ const baselineContent: PortfolioContent = {
     { ...evidence('mushmc-readme', text('README — MushMC BedWars ETL', 'README — MushMC BedWars ETL'), `${github}/Mushmc-bedwars-etl/blob/main/README.md`, '702a505'), checkedAt: '2026-11-22' },
     // Owner-measured figures from the project dossier (kept outside Git); the repository is the public reference.
     { ...evidence('recife-budget-dossier', text('Dossiê do autor e repositório — Orçamento Público do Recife', 'Author dossier and repository — Recife Public Budget'), `${github}/orcamento-publico-recife`, null), checkedAt: '2026-11-11' },
-    evidence('horta-user-brief', text('Informação fornecida por Davi; material pendente', 'Information supplied by Davi; materials pending'), null, null),
+    { ...evidence('horta-user-brief', text('Código, esquema de ligação e painéis no repositório público (README com lógica de rega, tópicos MQTT e limitações).', 'Firmware, wiring and dashboards in the public repository (README covers watering logic, MQTT topics and limitations).'), `${github}/horta-inteligente-esp32/blob/main/README.md`, null), checkedAt: '2026-12-12' },
   ],
 }
 
