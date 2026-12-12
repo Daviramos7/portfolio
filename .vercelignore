@@ -1,0 +1,6 @@
+/*
+!/drf-v2
+/drf-v2/node_modules
+/drf-v2/dist
+/drf-v2/.vercel
+/drf-v2/.env*

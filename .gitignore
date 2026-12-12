@@ -4,3 +4,5 @@
 # fila de missoes local (nao versionar)
 _fila/
 _contexto-projeto-claude/
+.vercel
+.env*
