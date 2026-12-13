@@ -1,0 +1,776 @@
+/* M31b: Tela de entrada como semáforo de largada + transição cinematográfica.
+   Isolada de .drf-ui para preservar a regra existente de reduced-motion em portfolio.css.
+   WCAG 2.3.1: nenhuma mudança de luz/cor com período < 333 ms (transições >= 360 ms). */
+.drf-entry {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: max(18px, env(safe-area-inset-top)) clamp(12px, 3.5vw, 32px) max(18px, env(safe-area-inset-bottom));
+  background: #07080b;
+  color: var(--drf-white, #f5f5f3);
+  font-family: var(--drf-font-body, 'Geist Variable', Arial, sans-serif);
+  line-height: 1.5;
+  isolation: isolate;
+}
+
+.drf-entry,
+.drf-entry *,
+.drf-entry *::before,
+.drf-entry *::after {
+  box-sizing: border-box;
+}
+
+/* Camadas de atmosfera de tela cheia que acompanham a cor do semáforo */
+.drf-entry-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.drf-entry-wash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+  will-change: opacity;
+}
+
+/* Fundo vermelho progressivo (5 níveis sincronizados com as 5 luzes) */
+.drf-entry-wash-red {
+  background:
+    radial-gradient(ellipse 88% 62% at 50% 28%, rgba(235, 32, 62, 0.84) 0%, rgba(160, 20, 40, 0.56) 44%, rgba(56, 8, 16, 0.3) 76%, rgba(7, 8, 11, 0) 100%),
+    radial-gradient(ellipse 98% 46% at 50% 100%, rgba(188, 24, 48, 0.5) 0%, rgba(7, 8, 11, 0) 76%),
+    linear-gradient(180deg, #36070f 0%, #20050b 55%, #0e0609 100%);
+}
+
+.drf-entry[data-red-lights="1"] .drf-entry-wash-red { opacity: 0.2; }
+.drf-entry[data-red-lights="2"] .drf-entry-wash-red { opacity: 0.4; }
+.drf-entry[data-red-lights="3"] .drf-entry-wash-red { opacity: 0.6; }
+.drf-entry[data-red-lights="4"] .drf-entry-wash-red { opacity: 0.8; }
+.drf-entry[data-red-lights="5"] .drf-entry-wash-red { opacity: 1; }
+
+/* Fundo verde de largada (assume a tela inteira no clique) */
+.drf-entry-wash-green {
+  background:
+    radial-gradient(ellipse 88% 62% at 50% 28%, rgba(38, 240, 125, 0.78) 0%, rgba(14, 148, 74, 0.56) 44%, rgba(6, 52, 28, 0.34) 76%, rgba(5, 16, 11, 0.12) 100%),
+    radial-gradient(ellipse 95% 44% at 50% 100%, rgba(28, 198, 102, 0.48) 0%, rgba(5, 14, 9, 0) 76%),
+    linear-gradient(180deg, #062b17 0%, #051c10 56%, #05100a 100%);
+  transition-duration: 360ms;
+}
+
+.drf-entry[data-phase="launching"] .drf-entry-wash-red {
+  opacity: 0;
+  transition-duration: 360ms;
+}
+
+.drf-entry[data-phase="launching"] .drf-entry-wash-green {
+  opacity: 1;
+}
+
+.drf-entry-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 78% 72% at 50% 42%, transparent 38%, rgba(4, 5, 8, 0.72) 100%);
+}
+
+/* Perspectiva sutil de reta/grid de largada sob o semáforo */
+.drf-entry-perspective {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.36;
+  transform-origin: 50% 35%;
+  transition: opacity 400ms ease-out;
+}
+
+.drf-track-edge {
+  stroke: rgba(245, 245, 243, 0.24);
+  stroke-width: 2;
+}
+
+.drf-track-guide {
+  stroke: rgba(245, 245, 243, 0.11);
+  stroke-width: 1.5;
+  stroke-dasharray: 12 16;
+}
+
+.drf-track-center {
+  stroke: rgba(245, 245, 243, 0.1);
+  stroke-width: 1.5;
+  stroke-dasharray: 10 20;
+}
+
+.drf-track-cross {
+  stroke: rgba(245, 245, 243, 0.08);
+  stroke-width: 1;
+}
+
+.drf-grid-box {
+  stroke: rgba(245, 245, 243, 0.22);
+  stroke-width: 2;
+}
+
+.drf-entry[data-phase="launching"] .drf-entry-perspective {
+  opacity: 0.65;
+  will-change: transform, opacity;
+  animation: drf-entry-track-rush 980ms cubic-bezier(0.28, 0.04, 0.2, 1) forwards;
+}
+
+.drf-entry-green-flare {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 34%, rgba(176, 255, 206, 0.72) 0%, rgba(30, 232, 116, 0.38) 34%, rgba(8, 72, 36, 0) 72%);
+  pointer-events: none;
+}
+
+.drf-entry[data-phase="launching"] .drf-entry-green-flare {
+  animation: drf-entry-green-bloom 980ms ease-out forwards;
+}
+
+/* Palco centralizado (semáforo protagonista + console escuro de alto contraste) */
+.drf-entry-stage {
+  position: relative;
+  z-index: 1;
+  width: min(880px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 2.6vh, 26px);
+  animation: drf-entry-fade-in 380ms ease-out both;
+}
+
+.drf-entry-camera {
+  width: 100%;
+  transform-origin: 50% 42%;
+}
+
+.drf-entry[data-phase="launching"] .drf-entry-camera {
+  will-change: transform, opacity;
+  animation: drf-entry-camera-launch 980ms cubic-bezier(0.28, 0.04, 0.2, 1) forwards;
+}
+
+/* Pórtico e semáforo de largada (carcaça escura + 5 pares de luzes redondas) */
+.drf-gantry-rig {
+  position: relative;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+}
+
+.drf-gantry-struts {
+  width: min(680px, 84%);
+  height: clamp(12px, 2.2vh, 24px);
+  display: flex;
+  justify-content: space-between;
+  padding-inline: clamp(16px, 6vw, 64px);
+}
+
+.drf-gantry-strut {
+  position: relative;
+  width: clamp(10px, 1.4vw, 16px);
+  height: 100%;
+  background: linear-gradient(90deg, #0b0d12 0%, #272d38 48%, #0d1016 100%);
+  border-inline: 1px solid #39404e;
+}
+
+.drf-gantry-strut::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: 100%;
+  height: 36vh;
+  background: linear-gradient(90deg, #0b0d12 0%, #272d38 48%, #0d1016 100%);
+  border-inline: 1px solid #39404e;
+  pointer-events: none;
+}
+
+.drf-gantry-beam {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(8px, 1.2vw, 12px) clamp(12px, 2vw, 20px);
+  background: linear-gradient(180deg, #1b2029 0%, #0e1117 100%);
+  border: 1px solid #353c48;
+  border-bottom: 2px solid #262c36;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+.drf-entry-mark {
+  position: relative;
+  font-family: var(--drf-font-body, 'Geist Variable', Arial, sans-serif);
+  font-size: clamp(1.15rem, 2.1vw, 1.5rem);
+  font-weight: 850;
+  font-style: italic;
+  letter-spacing: -0.085em;
+  line-height: 1;
+  padding-right: 9px;
+  color: var(--drf-white, #f5f5f3);
+}
+
+.drf-entry-mark::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  width: 5px;
+  height: 3px;
+  background: var(--drf-red, #8e1726);
+  transition: background-color 360ms ease-out;
+}
+
+.drf-entry[data-phase="launching"] .drf-entry-mark::after {
+  background: #22e674;
+}
+
+.drf-entry-kicker {
+  font-family: var(--drf-font-mono, ui-monospace, monospace);
+  font-size: clamp(0.64rem, 1.1vw, 0.74rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #cfd4dd;
+  font-variant-numeric: tabular-nums;
+}
+
+.drf-gantry-pods {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(6px, 1.5vw, 16px);
+  padding: clamp(10px, 1.8vw, 18px) clamp(8px, 1.8vw, 18px) clamp(12px, 2vw, 20px);
+  background: linear-gradient(180deg, #0b0d12 0%, #07090d 100%);
+  border: 1px solid #2c3340;
+  border-top: none;
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.drf-gantry-pod {
+  display: grid;
+  justify-items: center;
+  gap: clamp(6px, 1.2vw, 12px);
+  padding: clamp(8px, 1.4vw, 14px) clamp(5px, 1vw, 12px) clamp(10px, 1.6vw, 16px);
+  background: linear-gradient(180deg, #161a22 0%, #0c0f14 100%);
+  border: 1px solid #2b313e;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.drf-gantry-pod-index {
+  font-family: var(--drf-font-mono, ui-monospace, monospace);
+  font-size: clamp(0.58rem, 0.95vw, 0.7rem);
+  letter-spacing: 0.1em;
+  color: #9ba2b0;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Cavidade / viseira escura de cada lente redonda */
+.drf-lamp-bezel {
+  width: clamp(32px, 7.6vw, 82px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: clamp(3px, 0.55vw, 6px);
+  background: radial-gradient(circle at 50% 65%, #171b24 0%, #07080b 78%);
+  border: 1px solid #2a303c;
+  box-shadow:
+    inset 0 6px 10px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+  display: grid;
+  place-items: center;
+}
+
+.drf-lamp {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  position: relative;
+  transition: opacity 360ms ease-out, box-shadow 360ms ease-out, filter 360ms ease-out;
+}
+
+/* Lente vermelha (apagada -> acesa com brilho/glow) */
+.drf-lamp-red {
+  background:
+    radial-gradient(circle at 36% 32%, rgba(255, 196, 206, 0.28) 0%, transparent 32%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 5px),
+    radial-gradient(circle at 50% 50%, #ff6378 0%, #e51d3a 46%, #990c20 82%, #4e0510 100%);
+  opacity: 0.11;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+.drf-lamp-red[data-lit="true"] {
+  opacity: 1;
+  box-shadow:
+    0 0 18px rgba(245, 36, 68, 0.95),
+    0 0 42px rgba(224, 24, 54, 0.72),
+    0 0 72px rgba(176, 16, 40, 0.48),
+    inset 0 0 12px rgba(255, 204, 212, 0.65);
+}
+
+/* Lente verde (apagada durante vermelhas -> acesa com glow forte no clique) */
+.drf-lamp-green {
+  background:
+    radial-gradient(circle at 36% 32%, rgba(215, 255, 232, 0.34) 0%, transparent 32%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.15) 0 2px, transparent 2px 5px),
+    radial-gradient(circle at 50% 50%, #b8ffd6 0%, #22e875 46%, #0ea44d 82%, #054420 100%);
+  opacity: 0.09;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+.drf-lamp-green[data-lit="true"] {
+  opacity: 1;
+  box-shadow:
+    0 0 20px rgba(48, 252, 136, 0.98),
+    0 0 48px rgba(24, 224, 112, 0.78),
+    0 0 84px rgba(14, 164, 78, 0.56),
+    inset 0 0 14px rgba(235, 255, 244, 0.72);
+}
+
+/* Painel escuro de alto contraste atrás dos textos e botões (AA sobre fundo vermelho/verde) */
+.drf-entry-console {
+  width: min(740px, 100%);
+  display: grid;
+  gap: clamp(12px, 2vh, 18px);
+  padding: clamp(16px, 2.8vw, 26px);
+  background: rgba(9, 10, 12, 0.93);
+  border: 1px solid rgba(245, 245, 243, 0.2);
+  border-top: 3px solid var(--drf-red, #8e1726);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.76);
+  transition: border-top-color 360ms ease-out;
+}
+
+.drf-entry[data-phase="launching"] .drf-entry-console {
+  border-top-color: #22e674;
+  pointer-events: none;
+  animation: drf-entry-console-exit 420ms ease-out forwards;
+}
+
+.drf-entry-intro {
+  display: grid;
+  gap: 4px;
+}
+
+.drf-entry-title {
+  margin: 0;
+  font-family: var(--drf-font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  font-weight: 700;
+  font-synthesis: none;
+  font-size: clamp(1.75rem, 4.4vw, 2.8rem);
+  line-height: 1.04;
+  letter-spacing: 0.005em;
+  color: var(--drf-white, #f5f5f3);
+  overflow-wrap: break-word;
+}
+
+.drf-entry-subtitle {
+  margin: 0;
+  font-size: clamp(0.88rem, 1.45vw, 1.02rem);
+  color: #cfd4dd;
+}
+
+.drf-entry-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.drf-entry-choice {
+  appearance: none;
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  min-height: 82px;
+  padding: 15px 18px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  font: inherit;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.drf-entry-choice:focus-visible {
+  outline: 2px solid var(--drf-white, #f5f5f3);
+  outline-offset: 3px;
+}
+
+.drf-entry-choice-summary {
+  background: #141820;
+  border: 1px solid #7e8592;
+  color: var(--drf-white, #f5f5f3);
+}
+
+.drf-entry-choice-summary:hover,
+.drf-entry-choice-summary:focus-visible {
+  background: #1d2330;
+  border-color: var(--drf-white, #f5f5f3);
+}
+
+.drf-entry-choice-garage {
+  background: var(--drf-red, #8e1726);
+  border: 1px solid #d45568;
+  color: var(--drf-white, #f5f5f3);
+}
+
+.drf-entry-choice-garage:hover,
+.drf-entry-choice-garage:focus-visible {
+  background: #a51c2d;
+  border-color: var(--drf-white, #f5f5f3);
+}
+
+.drf-entry-choice-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.drf-entry-choice-icon,
+.drf-entry-choice-arrow {
+  flex-shrink: 0;
+}
+
+.drf-entry-choice-arrow {
+  margin-left: auto;
+}
+
+.drf-entry-choice-label {
+  font-family: var(--drf-font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  font-weight: 700;
+  font-synthesis: none;
+  font-size: clamp(1.26rem, 2.1vw, 1.55rem);
+  line-height: 1.14;
+  letter-spacing: 0.015em;
+  overflow-wrap: break-word;
+}
+
+.drf-entry-choice-hint {
+  font-size: 0.84rem;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.drf-entry-choice-summary .drf-entry-choice-hint {
+  color: #c6cbd5;
+}
+
+.drf-entry-choice-garage .drf-entry-choice-hint {
+  color: #f6e0e4;
+}
+
+.drf-entry-footnote {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #c2c7d1;
+  border-top: 1px solid rgba(245, 245, 243, 0.14);
+  padding-top: 10px;
+}
+
+/* Dica de tecla Esc escondida em tela estreita (<= 760px) ou dispositivo de toque (pointer: coarse) */
+@media (max-width: 760px), (pointer: coarse) {
+  .drf-entry-esc-hint,
+  .drf-entry-hint-sep {
+    display: none;
+  }
+}
+
+/* Transições de chegada ao destino (~0,98s normal / ~0,88s reduzido) */
+.drf-entry-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: var(--drf-black, #090a0c);
+  opacity: 0;
+}
+
+.drf-entry[data-phase="launching"][data-target-mode="immersive"] {
+  animation: drf-entry-to-garage 980ms ease-in-out forwards;
+}
+
+.drf-entry[data-phase="launching"][data-target-mode="recruiter"] .drf-entry-veil {
+  animation: drf-entry-to-recruiter 980ms ease-in-out forwards;
+}
+
+/* Keyframes cinematográficos (todos com duração >= 380 ms, sem alternância rápida de cor) */
+@keyframes drf-entry-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes drf-entry-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes drf-entry-console-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes drf-entry-camera-launch {
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  24% {
+    transform: scale(1.04) translateY(0);
+    opacity: 1;
+  }
+  78% {
+    transform: scale(2.85) translateY(7vh);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(3.6) translateY(12vh);
+    opacity: 0.25;
+  }
+}
+
+@keyframes drf-entry-track-rush {
+  0% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+  24% {
+    transform: scale(1.06);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0.15;
+  }
+}
+
+@keyframes drf-entry-green-bloom {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.72;
+  }
+  68% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes drf-entry-to-garage {
+  0%, 60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes drf-entry-to-recruiter {
+  0%, 56% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes drf-entry-to-garage-reduced {
+  0%, 46% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes drf-entry-to-recruiter-reduced {
+  0%, 46% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Responsivo: mobile 390 e telas estreitas */
+@media (max-width: 640px) {
+  .drf-entry {
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .drf-entry-stage {
+    gap: 14px;
+  }
+
+  .drf-gantry-struts {
+    height: 12px;
+  }
+
+  .drf-gantry-beam {
+    padding: 8px 12px;
+  }
+
+  .drf-gantry-pods {
+    gap: 6px;
+    padding: 10px 8px 12px;
+  }
+
+  .drf-gantry-pod {
+    gap: 7px;
+    padding: 7px 4px 9px;
+  }
+
+  .drf-lamp-bezel {
+    width: clamp(34px, 11vw, 48px);
+    padding: 3px;
+  }
+
+  .drf-entry-console {
+    gap: 12px;
+    padding: 15px 14px;
+  }
+
+  .drf-entry-actions {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .drf-entry-choice {
+    min-height: 66px;
+    padding: 12px 14px;
+  }
+}
+
+/* Responsivo: 320px */
+@media (max-width: 350px) {
+  .drf-entry {
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  }
+
+  .drf-entry-stage {
+    gap: 10px;
+  }
+
+  .drf-gantry-struts {
+    height: 8px;
+  }
+
+  .drf-gantry-beam {
+    padding: 6px 10px;
+  }
+
+  .drf-entry-kicker {
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
+
+  .drf-gantry-pods {
+    gap: 5px;
+    padding: 8px 6px 10px;
+  }
+
+  .drf-gantry-pod {
+    gap: 6px;
+    padding: 6px 3px 8px;
+  }
+
+  .drf-lamp-bezel {
+    width: 32px;
+    padding: 3px;
+  }
+
+  .drf-entry-console {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .drf-entry-title {
+    font-size: 1.58rem;
+  }
+
+  .drf-entry-subtitle {
+    font-size: 0.83rem;
+  }
+
+  .drf-entry-choice {
+    min-height: 58px;
+    padding: 10px 12px;
+  }
+
+  .drf-entry-choice-label {
+    font-size: 1.18rem;
+  }
+
+  .drf-entry-choice-hint {
+    font-size: 0.76rem;
+  }
+
+  .drf-entry-footnote {
+    font-size: 0.72rem;
+    padding-top: 8px;
+  }
+}
+
+/* Movimento reduzido (sistema ou preferência explícita):
+   ZERO zoom, translate ou escala. Só cor e opacidade:
+   luzes acendem por fade, fundo muda de cor por fade, verde -> crossfade para o destino. */
+@media (prefers-reduced-motion: reduce) {
+  .drf-entry[data-phase="launching"] .drf-entry-camera,
+  .drf-entry[data-phase="launching"] .drf-entry-perspective {
+    animation: none;
+    transform: none;
+  }
+
+  .drf-entry[data-phase="launching"] .drf-entry-console {
+    animation: drf-entry-fade-out 400ms ease-out forwards;
+    transform: none;
+  }
+
+  .drf-entry[data-phase="launching"][data-target-mode="immersive"] {
+    animation: drf-entry-to-garage-reduced 880ms ease-in-out forwards;
+  }
+
+  .drf-entry[data-phase="launching"][data-target-mode="recruiter"] .drf-entry-veil {
+    animation: drf-entry-to-recruiter-reduced 880ms ease-in-out forwards;
+  }
+}
+
+.drf-entry[data-reduced-motion="true"][data-phase="launching"] .drf-entry-camera,
+.drf-entry[data-reduced-motion="true"][data-phase="launching"] .drf-entry-perspective {
+  animation: none;
+  transform: none;
+}
+
+.drf-entry[data-reduced-motion="true"][data-phase="launching"] .drf-entry-console {
+  animation: drf-entry-fade-out 400ms ease-out forwards;
+  transform: none;
+}
+
+.drf-entry[data-reduced-motion="true"][data-phase="launching"][data-target-mode="immersive"] {
+  animation: drf-entry-to-garage-reduced 880ms ease-in-out forwards;
+}
+
+.drf-entry[data-reduced-motion="true"][data-phase="launching"][data-target-mode="recruiter"] .drf-entry-veil {
+  animation: drf-entry-to-recruiter-reduced 880ms ease-in-out forwards;
+}

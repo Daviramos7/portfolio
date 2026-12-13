@@ -13,7 +13,7 @@ export function GuideButton({ state, inline = false, onBeforeOpen }: { state: Ex
 
 // Fila 27: shown once, after the scene is ready (the no-WebGL notice stays alone), only in the immersive view
 // (ImmersiveHud is not mounted in Recruiter Mode). It never touches audio, camera or the reading panel.
-export function FirstVisitGuide({ state }: { state: ExperienceState }) {
+export function FirstVisitGuide({ state, paused = false }: { state: ExperienceState; paused?: boolean }) {
   const t = guideLabels[state.locale]
   const [step, setStep] = useState<number | null>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -27,14 +27,14 @@ export function FirstVisitGuide({ state }: { state: ExperienceState }) {
   }, [])
 
   useEffect(() => {
-    if (autoTried.current || state.renderStatus !== 'ready' || state.panelOpen) return
+    if (paused || autoTried.current || state.renderStatus !== 'ready' || state.panelOpen) return
     // Next frame: the scene's first frame paints before the guide, and React state is not set inside the effect.
     const frame = requestAnimationFrame(() => {
       autoTried.current = true
       if (!guideAlreadySeen()) open()
     })
     return () => cancelAnimationFrame(frame)
-  }, [state.renderStatus, state.panelOpen, open])
+  }, [paused, state.renderStatus, state.panelOpen, open])
 
   useEffect(() => {
     window.addEventListener(guideEvent, open)

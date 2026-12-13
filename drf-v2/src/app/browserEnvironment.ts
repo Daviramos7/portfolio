@@ -4,6 +4,7 @@ import type { SavedPreferences } from './navigation.ts'
 
 const preferencesKey = 'drf-engineering.preferences.v1'
 const qualityKey = 'drf-engineering.quality.v1'
+const entryKey = 'drf-engineering.entry.v1'
 export const qualityLevels = ['auto', 'light', 'high', 'max'] as const satisfies readonly QualityLevel[]
 export const isQualityLevel = (value: unknown): value is QualityLevel => qualityLevels.includes(value as QualityLevel)
 export type EnvironmentEvents = Readonly<{
@@ -36,7 +37,11 @@ export function createBrowserEnvironment(browser: Window | undefined = typeof wi
     readPreferences: () => {
       try {
         const parsed = JSON.parse(browser?.localStorage.getItem(preferencesKey) ?? '{}')
-        return { locale: isLocale(parsed?.locale) ? parsed.locale : undefined, mode: isViewMode(parsed?.mode) ? parsed.mode : undefined }
+        const entryMode = browser?.localStorage.getItem(entryKey)
+        return {
+          locale: isLocale(parsed?.locale) ? parsed.locale : undefined,
+          mode: isViewMode(parsed?.mode) ? parsed.mode : isViewMode(entryMode) ? entryMode : undefined,
+        }
       } catch { return {} }
     },
     savePreferences: preferences => {
