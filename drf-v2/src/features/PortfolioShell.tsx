@@ -20,7 +20,7 @@ import './compactHud.css'
 import { ProgramEvidenceStamp } from '../components/drf/ProgramIdentity.tsx'
 
 // The stable visual slot is owned by the Lead. Reading never replaces its tree.
-export function PortfolioShell({ content, state, actions, children }: PortfolioShellProps & { children?: ReactNode }) {
+export function PortfolioShell({ content, state, actions, entryOpen = false, children }: PortfolioShellProps & { entryOpen?: boolean; children?: ReactNode }) {
   const t = uiLabels(state.locale)
   const recruiter = state.mode === 'recruiter'
   const zone = content.zones.find(zone => zone.id === state.target.zoneId)
@@ -49,11 +49,11 @@ export function PortfolioShell({ content, state, actions, children }: PortfolioS
   }
   const failed = state.renderStatus === 'error' || state.renderStatus === 'unavailable'
 
-  return <div className="drf-ui" data-view-mode={state.mode} data-reduced-motion={state.reducedMotion} data-reading-open={state.panelOpen} lang={state.locale}>
+  return <div className="drf-ui" data-view-mode={state.mode} data-reduced-motion={state.reducedMotion} data-reading-open={state.panelOpen} lang={state.locale} aria-hidden={entryOpen || undefined}>
     {recruiter ? <RecruiterView content={content} state={state} actions={uiActions} showAllProjects={showAllProjects} onToggleAllProjects={() => setShowAllProjects(all => !all)} /> : <>
       <div className="drf-immersive-stage">{children}</div>
       <a className="drf-skip" href="#drf-reading" onClick={event => { event.preventDefault(); inspect(document.getElementById('drf-inspect') as HTMLButtonElement) }}>{t.skip}</a>
-      <ImmersiveHud content={content} state={state} actions={uiActions} program={program} onChoose={onChoose} onInspect={inspect} onClose={close} />
+      <ImmersiveHud content={content} state={state} actions={uiActions} program={program} onChoose={onChoose} onInspect={inspect} onClose={close} entryOpen={entryOpen} />
 
       {(failed || state.renderStatus === 'idle' || state.renderStatus === 'loading') && <section className="drf-scene-notice" aria-label={t.identity}>
         <p className="drf-code">DRF / ENGINEERING</p>

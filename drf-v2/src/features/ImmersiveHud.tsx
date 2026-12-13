@@ -17,9 +17,10 @@ type Props = PortfolioShellProps & {
   onChoose: (project: Project) => void
   onInspect: (trigger: HTMLButtonElement) => void
   onClose: () => void
+  entryOpen?: boolean
 }
 
-export function ImmersiveHud({ content, state, actions, program, onChoose, onInspect, onClose }: Props) {
+export function ImmersiveHud({ content, state, actions, program, onChoose, onInspect, onClose, entryOpen = false }: Props) {
   const t = uiLabels(state.locale)
   const zone = content.zones.find(zone => zone.id === state.target.zoneId)
   const zoneIndex = content.zones.findIndex(zone => zone.id === state.target.zoneId)
@@ -102,7 +103,7 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
 
   return <>
     <ShowcaseOverlay state={state} />
-    <FirstVisitGuide state={state} />
+    <FirstVisitGuide state={state} paused={entryOpen} />
     <header className="drf-hud-header">
       <div className="drf-hud-brand">
         <h1 className="drf-hud-mark">DRF</h1>
