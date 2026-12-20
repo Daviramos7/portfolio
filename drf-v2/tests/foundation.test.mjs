@@ -51,8 +51,8 @@ test('catalogue preserves eight bilingual records and scoped execution evidence'
   assert.equal(horta.repositoryUrl, 'https://github.com/Daviramos7/horta-inteligente-esp32')
   assert.deepEqual(horta.limitations, [])
   assert.deepEqual(horta.metricIds, [])
-  assert.equal(portfolioContent.experiences[0].start, null)
-  assert.equal(portfolioContent.experiences[0].isCurrent, null)
+  assert.equal(portfolioContent.experiences[0].start, '2026-02')
+  assert.equal(portfolioContent.experiences[0].isCurrent, true)
   assert.equal(portfolioContent.profile.cvUrl, '/cv/Davi-Ramos-Ferreira-public-2026.pdf')
 })
 
