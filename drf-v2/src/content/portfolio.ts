@@ -74,8 +74,8 @@ const baselineContent: PortfolioContent = {
         'Budget data is public, but answering "how much property tax was collected?" means downloading 86 MB CSVs and understanding the budget classification. An LLM alone makes these numbers up.',
       ),
       decisions: [text(
-        'PySpark e dbt transformam 132 mil registros num modelo dimensional com 86 testes de dados. Uma API FastAPI expõe 12 consultas, e um agente com tool calling responde em português. Um verificador fora do LLM confere se cada número citado veio da API.',
-        'PySpark and dbt turn 132k records into a dimensional model with 86 data tests. A FastAPI service exposes 12 queries, and a tool-calling agent answers in Portuguese. A checker outside the LLM verifies that every number cited came from the API.',
+        'PySpark e dbt transformam 132 mil registros num modelo dimensional com 86 testes de dados. Uma API FastAPI expõe 13 endpoints, e um agente com tool calling responde em português. Um verificador fora do LLM confere se cada número citado veio da API. RAG sobre a Lei Orçamentária de 2023 (644 páginas, 1.326 trechos) com LlamaIndex e pgvector: a busca híbrida (vetor + texto) levou o acerto na 1ª posição de 4/10 para 9/10. Um LLM-as-a-Judge de outro fornecedor foi calibrado contra rótulos humanos cegos (kappa de Cohen 1,00 em correção e completude), e a calibração revelou uma ambiguidade na rubrica.',
+        'PySpark and dbt turn 132k records into a dimensional model with 86 data tests. A FastAPI service exposes 13 endpoints, and a tool-calling agent answers in Portuguese. A checker outside the LLM verifies that every number cited came from the API. RAG over the 2023 Budget Law (644 pages, 1,326 chunks) with LlamaIndex and pgvector: hybrid search (vector + full-text) raised the top-1 hit rate from 4/10 to 9/10. An LLM-as-a-Judge from a different provider was calibrated against blind human labels (Cohen\'s kappa 1.00 on correctness and completeness), and the calibration exposed an ambiguity in the rubric.',
       ), text(
         'Começou como um notebook PySpark de auditoria das despesas de 2023 (repositório analise-despesas-recife-pyspark) e evoluiu para pipeline, API e agente.',
         'It started as a PySpark notebook auditing 2023 spending (repository analise-despesas-recife-pyspark) and evolved into a pipeline, an API and an agent.',
@@ -85,7 +85,7 @@ const baselineContent: PortfolioContent = {
         text('Evals que pegaram um bug na API e uma regressão de 90% para 76,7%, ambos corrigidos e documentados', 'Evals that caught an API bug and a regression from 90% to 76.7%, both fixed and documented'),
         text('Online em planos gratuitos, com usuário de banco de privilégio mínimo; uma consulta que estourava o limite de 2 min em produção passou a rodar em 2,7 s', 'Deployed on free tiers with a least-privilege database user; a query that hit the 2-minute timeout in production now runs in 2.7 s'),
       ],
-      technologies: ['Python', 'PySpark', 'dbt', 'PostgreSQL', 'FastAPI', 'LLM tool calling', 'Streamlit', 'Docker', 'GitHub Actions', 'Supabase'],
+      technologies: ['Python', 'PySpark', 'dbt', 'PostgreSQL', 'FastAPI', 'LLM tool calling', 'RAG', 'pgvector', 'Streamlit', 'Docker', 'GitHub Actions', 'Supabase'],
       productStatus: text('Online em planos gratuitos', 'Deployed on free tiers'),
       repositoryUrl: `${github}/orcamento-publico-recife`,
       demoUrl: 'https://orcamento-recife.streamlit.app',
@@ -254,11 +254,15 @@ const baselineContent: PortfolioContent = {
   experiences: [{
     id: 'sefaz-jaboatao',
     organization: text('Secretaria Municipal da Fazenda de Jaboatão dos Guararapes', 'Municipal Finance Department of Jaboatão dos Guararapes'),
-    role: text('Estágio em desenvolvimento e dados', 'Development and data internship'),
-    start: null,
+    role: text('Estágio em Engenharia de Dados e Desenvolvimento de Sistemas', 'Data Engineering and Systems Development internship'),
+    // Owner's public CV (PT/EN, 20/12/2026): the experience itself is public; internal data, code and screens are not.
+    start: '2026-02',
     end: null,
-    isCurrent: null,
-    summary: text('Participação no desenvolvimento de uma plataforma de gestão e análise de receitas municipais, utilizando Angular, Python/FastAPI, Pandas, ETL e Parquet.', 'Participation in developing a municipal revenue management and analytics platform using Angular, Python/FastAPI, Pandas, ETL, and Parquet.'),
+    isCurrent: true,
+    summary: text(
+      'Único desenvolvedor do painel de inteligência da Secretaria, construído a partir do SIFMAR (sistema legado). Tratamento e validação de dados com Python, Pandas e SQL, incluindo a extração de ~770 relatórios em PDF; 275 testes automatizados.',
+      'Sole developer of the department\'s intelligence dashboard, built on SIFMAR (a legacy system). Data cleaning and validation with Python, Pandas and SQL, including extraction from ~770 PDF reports; 275 automated tests.',
+    ),
     evidenceIds: ['portfolio-v1'],
   }],
   metrics: [],
