@@ -176,8 +176,7 @@ const baselineContent: PortfolioContent = {
       repositoryUrl: `${github}/horta-inteligente-esp32`,
       evidenceIds: ['horta-user-brief'],
     }),
-    // v2 text from the owner's doc "stock_data_pipeline v2 — Portfólio DRF (PT/EN)" of 2026-11-22, summarized
-    // without new claims. Do not write that it runs daily until the owner confirms the scheduled run.
+    // v2.0.0 updated per owner's pass of 2026-12-14; figures and technical stories from public README (main at 077b449). Daily runs confirmed.
     project({
       id: 'stock-data-pipeline',
       title: text('Stock Data Pipeline', 'Stock Data Pipeline'),
@@ -187,8 +186,14 @@ const baselineContent: PortfolioContent = {
         'From raw data to dashboard: bronze/silver/gold layers, dbt, daily orchestration and automated alerts, at zero cost.',
       ),
       highlights: [
-        text('Carga incremental e idempotente', 'Incremental, idempotent loads'),
-        text('Calendário de pregões e testes de qualidade', 'Trading calendar and data quality tests'),
+        text(
+          'Pregão incompleto detectado e reexecutado',
+          'Incomplete trading days detected and re-run',
+        ),
+        text(
+          'Data do fechamento sempre visível',
+          'Close date always shown',
+        ),
         text('Alertas via GitHub Issues', 'Alerts as GitHub Issues'),
       ],
       problem: text(
@@ -206,11 +211,21 @@ const baselineContent: PortfolioContent = {
         'Tests for freshness, missing trading days, rows on non-trading days and price jumps; a failure or warning opens a GitHub Issue, which closes itself once the problem is gone. The app reads gold through a cache and, if gold is unavailable, falls back to the original source and says so.',
       )],
       results: [
-        text('10 ativos · 29,7 mil linhas desde 2015 · ~9 s por execução · 111 testes (medido em 22/11/2026)', '10 tickers · 29.7k rows since 2015 · ~9 s per run · 111 tests (measured 2026-11-22)'),
+        text(
+          '10 ativos · 29.800 linhas no gold desde 2015 · 9,15 s por execução (run de 12/12/2026) · dbt 44 PASS / 1 WARN / 0 ERROR · 202 testes (14/12/2026)',
+          '10 tickers · 29,800 gold rows since 2015 · 9.15 s per run (run of 2026-12-12) · dbt 44 PASS / 1 WARN / 0 ERROR · 202 tests (2026-12-14)',
+        ),
         text('Os testes acharam erros na própria fonte: 54 linhas em feriados e um pregão de 2020 faltando, registrados como exceções com motivo; um ensaio mostrou que o bronze podia sobrescrever 11 anos de histórico, e isso virou merge, com teste', 'The tests caught defects in the source itself: 54 rows on holidays and a missing 2020 trading day, recorded as exceptions with reasons; a dry run showed bronze could overwrite 11 years of history, and it became a merge, with a test'),
-        text('O primeiro alerta real apontou 8 saltos de preço: 5 confirmados com fonte como eventos de mercado, 3 seguem em aberto', 'The first real alert flagged 8 price jumps: 5 confirmed with sources as market events, 3 remain open'),
+        text(
+          'A Issue #8 apontou saltos de preço: 6 confirmados com fonte como eventos reais (entre eles a NVDA em 23/11/2026) e 3 sem fonte (MGLU3, 2015–2016)',
+          'Issue #8 flagged price jumps: 6 confirmed with sources as real events (including NVDA on 2026-11-23) and 3 without a source (MGLU3, 2015–2016)',
+        ),
+        text(
+          'Em 08/12 e 12/12 o run saiu ok sem os 6 tickers da B3; agora o pipeline confere cada ticker contra o calendário de pregão, abre alerta e reexecuta no mesmo dia sem descartar o que chegou',
+          'On 2026-12-08 and 2026-12-12 the run exited ok without the 6 B3 tickers; the pipeline now checks each ticker against the trading calendar, opens an alert and re-runs the same day without discarding what arrived',
+        ),
       ],
-      technologies: ['Python', 'dbt', 'DuckDB', 'Parquet', 'GitHub Actions', 'Streamlit'],
+      technologies: ['Python', 'yfinance', 'dbt', 'DuckDB', 'GitHub Actions', 'Streamlit'],
       productStatus: text('Orquestração diária agendada no GitHub Actions', 'Scheduled daily orchestration on GitHub Actions'),
       repositoryUrl: `${github}/stock_data_pipeline`,
       // URL given by Davi on 22/11; checked: serves dashboard.py from the v2 repo (page title "Dashboard Pro - Análise Técnica").
@@ -218,14 +233,14 @@ const baselineContent: PortfolioContent = {
       evidenceIds: ['stock-v2-readme'],
       relatedZones: ['garage', 'strategy-room'],
       limitations: [text(
-        'Próximos passos: particionar o gold por ativo, para o primeiro acesso ficar mais rápido, e atualizar o título das Issues junto com o comentário do alerta.',
-        'Next steps: partition gold by ticker so the first load is faster, and update the Issue title along with each alert comment.',
+        'Próximo passo: particionar o gold por ativo, para o primeiro acesso ficar mais rápido.',
+        'Next step: partition gold by ticker so the first load is faster.',
       )],
       notice: text('Projeto educacional. Não é recomendação de investimento.', 'Educational project. Not investment advice.'),
       recruiterBrief: [
         text('Stock Data Pipeline — pipeline diário de cotações B3/EUA em Python, dbt e DuckDB, orquestrado no GitHub Actions a custo zero.', 'Stock Data Pipeline — a daily B3/US market data pipeline in Python, dbt and DuckDB, orchestrated on GitHub Actions at zero cost.'),
         text('Prova: orquestração, carga incremental e idempotente, histórico em camadas, testes de qualidade com alerta e CI.', 'Shows: orchestration, incremental and idempotent loads, layered history, data quality tests with alerts, and CI.'),
-        text('Destaque: os testes acharam erros na própria fonte (cotações em feriados) e o primeiro alerta real foi triado com fonte.', 'Highlight: the tests caught defects in the source itself (quotes on holidays), and the first real alert was triaged with sources.'),
+        text('Destaque: detecta pregão incompleto por ticker contra o calendário da bolsa e reexecuta no mesmo dia; o primeiro alerta real (Issue #8) foi triado com fonte.', 'Highlight: detects incomplete trading days per ticker against the exchange calendar and re-runs the same day; the first real alert (Issue #8) was triaged with sources.'),
       ],
     }),
     project({
@@ -254,8 +269,8 @@ const baselineContent: PortfolioContent = {
     evidence('atleta-readme', text('README e código — Atleta Híbrido', 'README and code — Atleta Híbrido'), `${github}/AtletaHib/blob/main/README.md`, null),
     evidence('atleta-bridge', text('README — Android Bridge', 'README — Android Bridge'), `${github}/AtletaHib/blob/main/android_bridge/README.md`, null),
     evidence('brasilscore-readme', text('README e código — BrasilScore', 'README and code — BrasilScore'), `${github}/BrasilScore/blob/aadc1e9/README.md`, 'aadc1e9'),
-    // Figures and text from the owner's v2 doc (22/11, kept outside Git); the public README is the reference.
-    { ...evidence('stock-v2-readme', text('Documento do autor e README — Stock Data Pipeline v2', 'Author doc and README — Stock Data Pipeline v2'), `${github}/stock_data_pipeline/blob/main/README.md`, null), checkedAt: '2026-11-22' },
+    // Figures and technical stories from the public README (main at 077b449), checked on 2026-12-14.
+    { ...evidence('stock-v2-readme', text('README — Stock Data Pipeline v2', 'README — Stock Data Pipeline v2'), `${github}/stock_data_pipeline/blob/main/README.md`, '077b449'), checkedAt: '2026-12-14' },
     { ...evidence('mushmc-readme', text('README — MushMC BedWars ETL', 'README — MushMC BedWars ETL'), `${github}/Mushmc-bedwars-etl/blob/main/README.md`, '702a505'), checkedAt: '2026-11-22' },
     // Owner-measured figures from the project dossier (kept outside Git); the repository is the public reference.
     { ...evidence('recife-budget-dossier', text('Dossiê do autor e repositório — Orçamento Público do Recife', 'Author dossier and repository — Recife Public Budget'), `${github}/orcamento-publico-recife`, null), checkedAt: '2026-11-11' },

@@ -51,8 +51,8 @@ export function ProjectDetail({ project, content, locale, section = 'all', quali
     {qualification && <p className="drf-tag">{project.contentStatus === 'pending-evidence' ? t.pending : t.reviewed}</p>}
     {project.subtitle && <p className="drf-code drf-project-subtitle">{project.subtitle[locale]}</p>}
     <p className="drf-lead">{project.summary[locale]}</p>
-    {project.highlights.length > 0 && <><h4>{t.highlights}</h4><ul className="drf-text-list drf-project-highlights">{project.highlights.map((item, i) => <li key={i}>{item[locale]}</li>)}</ul></>}
     {project.technologies.length > 0 && <div className="drf-case-stack"><h4>{t.stack}</h4><ul className="drf-chips">{project.technologies.map(tech => <li key={tech}>{tech}</li>)}</ul></div>}
+    {project.highlights.length > 0 && <><h4>{t.highlights}</h4><ul className="drf-text-list drf-project-highlights">{project.highlights.map((item, i) => <li key={i}>{item[locale]}</li>)}</ul></>}
     {(project.problem || project.contribution || project.productStatus) && <dl className="drf-facts">
       {project.problem && <div><dt>{t.problem}</dt><dd>{project.problem[locale]}</dd></div>}
       {project.contribution && <div><dt>{t.contribution}</dt><dd>{project.contribution[locale]}</dd></div>}
