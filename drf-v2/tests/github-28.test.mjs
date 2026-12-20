@@ -32,26 +32,47 @@ test('MushMC BedWars ETL is the second highlight, from the public README only, w
   assert.ok(project.relatedZones.includes('strategy-room'))
 })
 
-test('Stock Data Pipeline v2 uses the owner text, the dated figures, the new stack and the disclaimer', () => {
+test('Stock Data Pipeline v2 uses the v2.0.0 README figures, technical stories, updated stack and disclaimer', () => {
   const project = byId('stock-data-pipeline')
   assert.deepEqual(project.title, { pt: 'Stock Data Pipeline', en: 'Stock Data Pipeline' })
   assert.deepEqual(project.subtitle, { pt: 'Pipeline diário de cotações B3/EUA', en: 'Daily B3/US market data pipeline' })
   assert.equal(project.summary.pt, 'Do dado bruto ao dashboard: camadas bronze/silver/gold, dbt, orquestração diária e alertas automáticos, a custo zero.')
   assert.equal(project.summary.en, 'From raw data to dashboard: bronze/silver/gold layers, dbt, daily orchestration and automated alerts, at zero cost.')
-  assert.deepEqual(project.highlights.map(item => item.pt), ['Carga incremental e idempotente', 'Calendário de pregões e testes de qualidade', 'Alertas via GitHub Issues'])
-  assert.deepEqual(project.highlights.map(item => item.en), ['Incremental, idempotent loads', 'Trading calendar and data quality tests', 'Alerts as GitHub Issues'])
-  assert.equal(project.results[0].pt, '10 ativos · 29,7 mil linhas desde 2015 · ~9 s por execução · 111 testes (medido em 22/11/2026)')
-  assert.equal(project.results[0].en, '10 tickers · 29.7k rows since 2015 · ~9 s per run · 111 tests (measured 2026-11-22)')
-  assert.deepEqual(project.technologies, ['Python', 'dbt', 'DuckDB', 'Parquet', 'GitHub Actions', 'Streamlit'])
+  assert.deepEqual(project.highlights.map(item => item.pt), [
+    'Pregão incompleto detectado e reexecutado',
+    'Data do fechamento sempre visível',
+    'Alertas via GitHub Issues',
+  ])
+  assert.deepEqual(project.highlights.map(item => item.en), [
+    'Incomplete trading days detected and re-run',
+    'Close date always shown',
+    'Alerts as GitHub Issues',
+  ])
+  assert.equal(project.results.length, 4)
+  assert.equal(project.results[0].pt, '10 ativos · 29.800 linhas no gold desde 2015 · 9,15 s por execução (run de 12/12/2026) · dbt 44 PASS / 1 WARN / 0 ERROR · 202 testes (14/12/2026)')
+  assert.equal(project.results[0].en, '10 tickers · 29,800 gold rows since 2015 · 9.15 s per run (run of 2026-12-12) · dbt 44 PASS / 1 WARN / 0 ERROR · 202 tests (2026-12-14)')
+  assert.match(project.results[2].pt, /Issue #8[\s\S]*6 confirmados[\s\S]*NVDA[\s\S]*23\/11\/2026[\s\S]*3 sem fonte[\s\S]*MGLU3/)
+  assert.match(project.results[2].en, /Issue #8[\s\S]*6 confirmed[\s\S]*NVDA[\s\S]*2026-11-23[\s\S]*3 without a source[\s\S]*MGLU3/)
+  assert.match(project.results[3].pt, /08\/12 e 12\/12[\s\S]*6 tickers da B3[\s\S]*calendário[\s\S]*reexecuta/)
+  assert.match(project.results[3].en, /2026-12-08 and 2026-12-12[\s\S]*6 B3 tickers[\s\S]*calendar[\s\S]*re-runs/)
+  assert.deepEqual(project.technologies, ['Python', 'yfinance', 'dbt', 'DuckDB', 'GitHub Actions', 'Streamlit'])
+  assert.match(project.limitations[0].pt, /particionar o gold por ativo/)
+  assert.doesNotMatch(project.limitations[0].pt, /título das Issues/)
+  assert.match(project.limitations[0].en, /partition gold by ticker/)
+  assert.doesNotMatch(project.limitations[0].en, /Issue title/)
   assert.deepEqual(project.notice, { pt: 'Projeto educacional. Não é recomendação de investimento.', en: 'Educational project. Not investment advice.' })
   assert.equal(project.repositoryUrl, stockRepo)
   assert.equal(project.recruiterBrief.length, 3)
   assert.match(project.recruiterBrief[0].pt, /^Stock Data Pipeline — /); assert.match(project.recruiterBrief[1].en, /^Shows: /); assert.match(project.recruiterBrief[2].en, /^Highlight: /)
-  // The scheduled run of Mon 23/11 is not confirmed yet: no "runs daily" claim anywhere.
-  assert.doesNotMatch(JSON.stringify(project), /roda diariamente|runs daily|em tempo real, e é|Pandas|NumPy|Plotly/)
+  assert.doesNotMatch(JSON.stringify(project), /111 tests|111 testes|29,7 mil|29\.7k|22\/11\/2026|2026-11-22|em tempo real, e é|Pandas|NumPy|Plotly/)
   assert.deepEqual(project.metricIds, [])
   assert.deepEqual(project.evidenceIds, ['stock-v2-readme'])
-  assert.equal(portfolioContent.evidence.find(item => item.id === 'stock-v2-readme').publicUrl, `${stockRepo}/blob/main/README.md`)
+  const readmeEvidence = portfolioContent.evidence.find(item => item.id === 'stock-v2-readme')
+  assert.equal(readmeEvidence.publicUrl, `${stockRepo}/blob/main/README.md`)
+  assert.equal(readmeEvidence.checkedAt, '2026-12-14')
+  assert.equal(readmeEvidence.revision, '077b449')
+  assert.doesNotMatch(readmeEvidence.label.pt, /Documento do autor/)
+  assert.doesNotMatch(readmeEvidence.label.en, /Author doc/)
   assert.ok(!portfolioContent.metrics.some(item => item.id === 'stock-calculation-100k'))
   assert.ok(!portfolioContent.evidence.some(item => ['stock-readme', 'audit-stock'].includes(item.id)))
 })
@@ -116,7 +137,7 @@ test('browser: Stock links in Recruiter Mode (1440 / 390 / 320) and in the 320 p
       await b.evaluate(`(${panel}).querySelector('a[href="${stockRepo}"]').scrollIntoView({ block: 'center' }); true`); await b.frames()
       assert.ok((await links(panel)).some(link => link.href === stockRepo && link.inside), `320 ${lang} repo link inside the viewport`)
       const text = await b.evaluate(`(${panel}).textContent`)
-      assert.match(text, lang === 'pt' ? /Pipeline diário de cotações B3\/EUA[\s\S]*medido em 22\/11\/2026/ : /Daily B3\/US market data pipeline[\s\S]*measured 2026-11-22/)
+      assert.match(text, lang === 'pt' ? /Pipeline diário de cotações B3\/EUA[\s\S]*29\.800 linhas no gold[\s\S]*44 PASS \/ 1 WARN \/ 0 ERROR[\s\S]*202 testes \(14\/12\/2026\)/ : /Daily B3\/US market data pipeline[\s\S]*29,800 gold rows[\s\S]*44 PASS \/ 1 WARN \/ 0 ERROR[\s\S]*202 tests \(2026-12-14\)/)
       await shot(`immersive-stock-320-${lang}`)
     }
     assert.deepEqual(b.errors, [])
