@@ -1,5 +1,6 @@
-/* M16 fila 15 + M30b — HUD enxuto no celular (≤ 480 px). Desktop e tablet não mudam: tudo aqui fica dentro da media query. */
-@media (max-width: 480px) {
+/* M16 fila 15 + M30b + fix celular deitado — HUD enxuto no celular retrato (≤ 480 px) e paisagem baixa (altura ≤ 500 px).
+   Desktop normal e tablet não mudam: tudo aqui fica dentro das media queries abaixo. */
+@media (max-width: 480px), (max-height: 500px) and (orientation: landscape) {
   /* Topo: só marca DRF + Menu (mesmo rótulo em 390 e 320) + CV + Recruiter com texto. */
   .drf-ui .drf-hud-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 52px; padding-bottom: 8px; }
   .drf-ui .drf-hud-brand { flex: 0 0 auto; min-width: 0; }
@@ -63,4 +64,143 @@
   .drf-hud-mobile-actions, .drf-ui .drf-hud-tools { gap: 4px; }
   .drf-hud-menu > summary { padding: 0 7px; gap: 4px; font-size: .72rem; }
   .drf-ui .drf-cv-switch, .drf-ui .drf-recruiter-switch { padding: 0 8px; gap: 4px; font-size: .72rem !important; }
+}
+/* Celular deitado (paisagem baixa): barra de zonas e ficha lado a lado na base,
+   liberando o centro da cena sem sobreposição em 915×412, 844×390 e 667×375. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .drf-ui .drf-hud-header {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    min-height: 48px;
+    padding-bottom: 6px;
+    gap: 8px;
+  }
+  .drf-ui .drf-hud-brand h1.drf-hud-mark,
+  .drf-hud-mark {
+    font-size: 1.5rem;
+  }
+  .drf-hud-menu-panel {
+    left: auto;
+    right: 0;
+    width: min(360px, calc(100vw - 24px));
+    max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)) - 122px);
+  }
+  .drf-ui .drf-hud-credit {
+    top: calc(max(8px, env(safe-area-inset-top)) + 56px);
+    left: max(12px, env(safe-area-inset-left));
+  }
+  .drf-ui[data-reading-open=true] .drf-hud-credit {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Barra de zonas compacta na base esquerda (alinhada em altura com a ficha recolhida). */
+  .drf-ui .drf-hud-nav.drf-zone-nav {
+    top: auto;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    right: auto;
+    width: min(300px, calc(48% - 12px));
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border: 1px solid var(--hud-border);
+    gap: 0;
+    background: var(--hud-surface);
+  }
+  .drf-ui .drf-hud-nav.drf-zone-nav button {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 4px 2px;
+    gap: 2px;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+  }
+  .drf-ui .drf-hud-nav.drf-zone-nav button + button {
+    border-top: 0;
+    border-left: 1px solid #73798280;
+  }
+  .drf-ui .drf-hud-nav.drf-zone-nav button[aria-current] {
+    border-bottom-color: var(--drf-white);
+  }
+  .drf-ui .drf-hud-nav.drf-zone-nav button:focus-visible {
+    outline-offset: -4px;
+  }
+  .drf-nav-index { font-size: .62rem; line-height: 1.1; }
+  .drf-nav-label { display: none; }
+  .drf-nav-short { display: block; font-size: .58rem; line-height: 1.2; }
+
+  /* Painel de programas na base direita, sem colidir com a barra de zonas nem com o topo. */
+  .drf-ui .drf-showcase,
+  .drf-ui .drf-showcase[data-compact] {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: min(380px, calc(100% - min(300px, calc(48% - 12px)) - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right)) - 12px));
+    padding: 3px 8px;
+  }
+  .drf-ui .drf-showcase[data-sheet=open] {
+    padding: 6px 10px;
+    max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)) - 64px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .drf-ui .drf-showcase .drf-program-title {
+    font-size: 1.05rem;
+    line-height: 1.15;
+    margin-bottom: 4px;
+  }
+  .drf-ui .drf-showcase-copy {
+    padding-block: 0;
+    min-width: 0;
+  }
+  .drf-ui .drf-showcase-copy h2 {
+    font-size: .95rem;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .drf-ui .drf-program-position { margin-block: 4px; }
+  .drf-ui .drf-program-context { margin-top: 6px; }
+  .drf-ui .drf-program-context-copy { padding: 6px 0 4px; }
+  .drf-ui .drf-program-summary { margin-bottom: 6px; font-size: .78rem; line-height: 1.38; }
+  .drf-ui .drf-program-context-actions :is(button, a) { min-height: 44px; min-width: 44px; }
+  .drf-ui[data-reading-open=true] .drf-showcase[data-sheet=open] {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Case / leitura aberta: entre o topo e a faixa inferior, sem sobrepor header nem navegação. */
+  .drf-ui .drf-workstation {
+    top: calc(max(8px, env(safe-area-inset-top)) + 56px);
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 60px);
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    width: auto;
+    max-width: none;
+  }
+  .drf-ui .drf-workstation-toolbar { padding-left: 14px; }
+  .drf-ui .drf-workstation-close { width: 44px; height: 44px; }
+  .drf-ui .drf-workstation-heading { padding: 6px 14px; }
+  .drf-ui .drf-workstation h2 { font-size: 1.08rem; line-height: 1.15; }
+  .drf-ui .drf-workstation-heading .drf-program-evidence { margin-top: 4px; padding-top: 4px; font-size: .65rem; }
+  .drf-ui .drf-workstation-body { padding: 10px 14px; }
+  .drf-ui .drf-case-tab-list { top: -10px; margin-bottom: 8px; }
+  .drf-ui .drf-case-tab-list button { min-height: 44px; padding-block: 4px; }
+  .drf-ui .drf-case-tab-list button > span { display: none; }
+  .drf-ui .drf-workstation-foot { display: none; }
+
+  /* Aviso de cena / fallback sem WebGL contido entre topo e faixa inferior. */
+  .drf-ui .drf-scene-notice {
+    top: 50%;
+    padding: 14px 16px;
+    max-height: calc(100dvh - 136px);
+    overflow: auto;
+  }
+  .drf-ui .drf-scene-notice > p:not(.drf-code) { display: none; }
+  .drf-ui .drf-scene-notice h2 { font-size: 1.1rem; margin-bottom: 10px; }
 }

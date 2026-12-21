@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react'
 
-// M16 fila 15: HUD enxuto só em telas de celular (≤ 480 px). Desktop e tablet seguem o layout de antes.
-const query = () => window.matchMedia('(max-width: 480px)')
+// M16 fila 15 + fix celular deitado: HUD enxuto em celular retrato (≤ 480 px) e paisagem baixa (altura ≤ 500 px).
+// Desktop normal (1440×900) e tablet seguem o layout de antes.
+const compactHudMedia = '(max-width: 480px), (max-height: 500px) and (orientation: landscape)'
+const query = () => window.matchMedia(compactHudMedia)
 const subscribe = (notify: () => void) => {
   const media = query()
   media.addEventListener('change', notify)
