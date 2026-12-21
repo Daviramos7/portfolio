@@ -20,7 +20,7 @@ export function TelemetryInstrument({ content, locale, reducedMotion }: { conten
   const select = (offset: number) => choose(content.metrics[(index + offset + content.metrics.length) % content.metrics.length].id)
   const sources = content.evidence.filter(source => metric.evidenceIds.includes(source.id))
   const value = metric.value === null ? '—' : new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-US', { maximumFractionDigits: 20 }).format(metric.value)
-  const unit = metric.unit === 'records' ? t.records : metric.unit
+  const unit = metric.unit === 'records' ? t.records : metric.unit === 'tests' ? t.tests : metric.unit
   const copy = async () => {
     const request = ++copyRequest.current
     setCopyStatus('idle')

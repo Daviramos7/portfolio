@@ -1,5 +1,5 @@
 import type { Locale, PortfolioContent, Project, ZoneId } from '../contracts/index.ts'
-import { cvUrlFor } from '../content/portfolio.ts'
+import { cvUrlFor, technologyLabel } from '../content/portfolio.ts'
 import { EvidenceList, MetricCards } from '../components/drf/ContentBlocks.tsx'
 import { uiLabels } from './uiLabels.ts'
 import { TelemetryInstrument } from '../components/drf/TelemetryInstrument.tsx'
@@ -41,7 +41,7 @@ export function ZoneContent({ content, locale, zoneId, recruiter, reducedMotion 
           <h3 id={`drf-project-${project.id}`} tabIndex={-1}>{project.title[locale]}</h3>
           <p>{project.summary[locale]}</p>
           <ul className="drf-chips" aria-label={t.stack}>
-            {project.technologies.slice(0, CARD_TAG_LIMIT).map(tech => <li key={tech}>{tech}</li>)}
+            {project.technologies.slice(0, CARD_TAG_LIMIT).map(tech => <li key={tech}>{technologyLabel(tech, locale)}</li>)}
           </ul>
           {projectLinks(project)}
           <button id={`drf-select-${project.id}`} type="button" className="drf-card-action" onClick={event => onProject(project, event.currentTarget)}>
@@ -52,7 +52,7 @@ export function ZoneContent({ content, locale, zoneId, recruiter, reducedMotion 
     </div>
   )
 
-  if (zoneId === 'telemetry') return recruiter ? <><p className="drf-lead">{t.metricIntro}</p><MetricCards content={content} locale={locale} /></> : <TelemetryInstrument content={content} locale={locale} reducedMotion={reducedMotion} />
+  if (zoneId === 'telemetry') return recruiter ? <><p className="drf-lead">{t.metricIntro}</p><MetricCards content={content} locale={locale} headingLevel={3} /></> : <TelemetryInstrument content={content} locale={locale} reducedMotion={reducedMotion} />
 
   if (zoneId === 'pit-wall') return <>
     <div className="drf-timeline">{content.experiences.map(experience => <article key={experience.id}>
@@ -81,7 +81,7 @@ export function ZoneContent({ content, locale, zoneId, recruiter, reducedMotion 
             <h3>{project.title[locale]}</h3>
             <p>{project.summary[locale]}</p>
             <ul className="drf-chips" aria-label={t.stack}>
-              {project.technologies.slice(0, CARD_TAG_LIMIT).map(tech => <li key={tech}>{tech}</li>)}
+              {project.technologies.slice(0, CARD_TAG_LIMIT).map(tech => <li key={tech}>{technologyLabel(tech, locale)}</li>)}
             </ul>
             {projectLinks(project)}
             {projectButton(project)}
@@ -99,7 +99,7 @@ export function ZoneContent({ content, locale, zoneId, recruiter, reducedMotion 
           <h3>{project.title[locale]}</h3>
           <p>{project.summary[locale]}</p>
           <ul className="drf-chips" aria-label={t.stack}>
-            {project.technologies.slice(0, CARD_TAG_LIMIT).map(tech => <li key={tech}>{tech}</li>)}
+            {project.technologies.slice(0, CARD_TAG_LIMIT).map(tech => <li key={tech}>{technologyLabel(tech, locale)}</li>)}
           </ul>
           {projectLinks(project)}
           {(project.decisions.length > 0 || project.limitations.length > 0) && (

@@ -1,6 +1,6 @@
 /* Local additions to the approved HUD, using the existing DRF surfaces. */
 .drf-gear-control { position: relative; flex-shrink: 0; font-size: .75rem; }
-.drf-gear-summary { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; list-style: none; background: var(--hud-surface, var(--drf-carbon)); border: 1px solid var(--hud-border, var(--drf-metal)); color: var(--drf-white); cursor: pointer; }
+.drf-gear-summary { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; list-style: none; background: var(--hud-surface, var(--drf-carbon)); border: 1px solid var(--hud-border, var(--drf-metal)); color: var(--drf-white); cursor: pointer; }
 .drf-gear-summary::-webkit-details-marker { display: none; }
 .drf-gear-summary:hover, .drf-gear-summary:focus-visible, .drf-gear-control[open] > .drf-gear-summary { border-color: var(--drf-white); }
 .drf-gear-summary:focus-visible { outline: 2px solid var(--drf-white); outline-offset: 3px; }
@@ -14,7 +14,7 @@
 .drf-gear-toggles button:disabled { opacity: .82; }
 .drf-volume-control { display: grid; align-content: center; gap: 2px; width: 100%; min-height: 44px; padding: 2px 0; font-size: .74rem; }
 .drf-volume-control > span { display: flex; justify-content: space-between; gap: 6px; }
-.drf-volume-control input { width: 100%; min-width: 0; min-height: 24px; accent-color: var(--drf-red); cursor: pointer; }
+.drf-volume-control input { width: 100%; min-width: 0; min-height: 44px; accent-color: var(--drf-accent); cursor: pointer; }
 .drf-volume-control input:focus-visible { outline: 2px solid var(--drf-white); outline-offset: 1px; }
 .drf-gear-block { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid #73798266; }
 .drf-gear-block fieldset, .drf-motion-inline fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -22,7 +22,7 @@
 .drf-radio-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .drf-motion-radios label[data-choice="system"] { grid-column: 1 / -1; }
 .drf-radio-group label { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 8px; background: var(--drf-black); border: 1px solid #73798266; font-size: .74rem; line-height: 1.2; cursor: pointer; }
-.drf-radio-group input { accent-color: var(--drf-red); flex-shrink: 0; }
+.drf-radio-group input { accent-color: var(--drf-accent); flex-shrink: 0; }
 .drf-control-note { margin: 0; font-size: .72rem; line-height: 1.35; color: var(--drf-metal); }
 .drf-control-note:empty { display: none; }
 .drf-control-hint { font-size: .68rem; line-height: 1.3; color: var(--drf-metal); }

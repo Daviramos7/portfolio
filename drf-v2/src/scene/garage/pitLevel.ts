@@ -36,7 +36,7 @@ export function createPitLevel(r: Resources) {
   // Near-black wall 2 m behind the doors: reads as depth from above without modelling the room behind it.
   const back = r.box(pit, [16.8, ceiling, .2], [0, ceiling / 2, backZ + .1], black); back.name = 'pit-back-wall'; back.castShadow = false
 
-  const tones = { carbon: new Color('#14191d'), panel: new Color('#8f918a'), metal: new Color('#6f7a81'), slat: new Color('#59636a'), red: new Color('#930e29'), white: new Color('#d8dcd8') }
+  const tones = { carbon: new Color('#14191d'), panel: new Color('#8f918a'), metal: new Color('#6f7a81'), slat: new Color('#59636a'), accent: new Color('#17a7b8'), white: new Color('#d8dcd8') }
   const items: [size: Vec3, position: Vec3, tone: Color][] = []
   for (const x of [-8.4, -2.8, 2.8, 8.4]) {
     items.push([[.4, ceiling, .4], [x, ceiling / 2, doorZ], tones.carbon])
@@ -44,7 +44,7 @@ export function createPitLevel(r: Resources) {
   }
   // Fascia over the doors with the team stripe; the room slab is the ceiling.
   items.push([[16.8, .55, .14], [0, head - .275, doorZ - .13], tones.carbon])
-  items.push([[16.8, .07, .02], [0, head - .5, doorZ - .21], tones.red])
+  items.push([[16.8, .07, .02], [0, head - .5, doorZ - .21], tones.accent])
   for (const x of bays) {
     // Rolled-up shutter: housing plus the last slats of the curtain.
     items.push([[doorWidth, .32, .34], [x, head - .71, doorZ + .1], tones.metal])
@@ -70,7 +70,7 @@ export function createPitLevel(r: Resources) {
   const draw = () => { if (!ctx) return
     ctx.fillStyle = '#10161b'; ctx.fillRect(0, 0, 768, 128); ctx.textBaseline = 'middle'
     bays.forEach((_, index) => {
-      ctx.fillStyle = '#a41431'; ctx.fillRect(index * 256 + 14, 22, 10, 84)
+      ctx.fillStyle = '#17a7b8'; ctx.fillRect(index * 256 + 14, 22, 10, 84)
       ctx.fillStyle = '#e9f0f2'; ctx.font = `700 78px ${displayFont}`; ctx.fillText('BOX 0' + (index + 1), index * 256 + 40, 68)
     })
     numbers.needsUpdate = true }

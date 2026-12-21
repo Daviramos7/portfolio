@@ -1,5 +1,5 @@
 import type { PortfolioShellProps, Project, ZoneId } from '../contracts/index.ts'
-import { cvUrlFor } from '../content/portfolio.ts'
+import { cvUrlFor, technologyLabel } from '../content/portfolio.ts'
 import { EvidenceList, RecruiterBrief } from '../components/drf/ContentBlocks.tsx'
 import { uiLabels } from './uiLabels.ts'
 import { lazy, Suspense } from 'react'
@@ -148,7 +148,7 @@ export function RecruiterView({ content, state, actions, showAllProjects, onTogg
               <p className="drf-recruiter-card-summary">{project.summary[state.locale]}</p>
               {project.technologies.length > 0 && (
                 <ul className="drf-chips" aria-label={t.stack}>
-                  {project.technologies.slice(0, CARD_TAG_LIMIT).map(tech => <li key={tech}>{tech}</li>)}
+                  {project.technologies.slice(0, CARD_TAG_LIMIT).map(tech => <li key={tech}>{technologyLabel(tech, state.locale)}</li>)}
                 </ul>
               )}
               <div className="drf-recruiter-card-footer">
@@ -168,7 +168,7 @@ export function RecruiterView({ content, state, actions, showAllProjects, onTogg
                     {project.technologies.length > CARD_TAG_LIMIT && (
                       <div>
                         <h4>{t.stack}</h4>
-                        <ul className="drf-chips">{project.technologies.map(tech => <li key={tech}>{tech}</li>)}</ul>
+                        <ul className="drf-chips">{project.technologies.map(tech => <li key={tech}>{technologyLabel(tech, state.locale)}</li>)}</ul>
                       </div>
                     )}
                     {project.recruiterBrief.length === 0 && (project.problem || project.contribution || project.productStatus) && (
@@ -212,7 +212,7 @@ export function RecruiterView({ content, state, actions, showAllProjects, onTogg
             <div key={group.id} className="drf-recruiter-stack-group">
               <h3>{group.label}</h3>
               <ul className="drf-chips">
-                {group.items.map(tech => <li key={tech}>{tech === 'Sensores / Sensors' ? t.techSensors : tech}</li>)}
+                {group.items.map(tech => <li key={tech}>{technologyLabel(tech, state.locale)}</li>)}
               </ul>
             </div>
           ))}

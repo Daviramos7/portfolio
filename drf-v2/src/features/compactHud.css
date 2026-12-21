@@ -31,7 +31,7 @@
   .drf-ui .drf-zone-coordinate { display: none; }
   .drf-ui .drf-hud-status { position: static; inset: auto; max-width: none; min-height: 0; padding: 0; pointer-events: none; }
   .drf-ui .drf-scene-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-  .drf-ui .drf-hud-credit { position: absolute; z-index: 2; top: calc(max(12px, env(safe-area-inset-top)) + 56px); left: 12px; display: inline-flex; align-items: center; padding: 3px 8px; background: #0e1115d9; border-left: 2px solid var(--drf-red); font-size: .72rem; font-weight: 600; color: var(--drf-white); line-height: 1.25; }
+  .drf-ui .drf-hud-credit { position: absolute; z-index: 2; top: calc(max(12px, env(safe-area-inset-top)) + 56px); left: max(var(--hud-edge), env(safe-area-inset-left)); max-width: calc(100vw - 2 * max(var(--hud-edge), env(safe-area-inset-left))); display: inline-flex; align-items: center; padding: 3px 8px; background: #0e1115d9; border-left: 2px solid var(--drf-accent); font-size: .72rem; font-weight: 600; color: var(--drf-white); line-height: 1.25; }
   .drf-ui .drf-hud-credit-prefix { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
   /* Barra de zonas e ficha de programas com folga inferior limpa. */
@@ -70,8 +70,8 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .drf-ui .drf-hud-header {
     top: max(8px, env(safe-area-inset-top));
-    left: max(12px, env(safe-area-inset-left));
-    right: max(12px, env(safe-area-inset-right));
+    left: max(var(--hud-edge), env(safe-area-inset-left));
+    right: max(var(--hud-edge), env(safe-area-inset-right));
     min-height: 48px;
     padding-bottom: 6px;
     gap: 8px;
@@ -88,7 +88,7 @@
   }
   .drf-ui .drf-hud-credit {
     top: calc(max(8px, env(safe-area-inset-top)) + 56px);
-    left: max(12px, env(safe-area-inset-left));
+    left: max(var(--hud-edge), env(safe-area-inset-left));
   }
   .drf-ui[data-reading-open=true] .drf-hud-credit {
     visibility: hidden;
@@ -99,7 +99,7 @@
   .drf-ui .drf-hud-nav.drf-zone-nav {
     top: auto;
     bottom: max(8px, env(safe-area-inset-bottom));
-    left: max(12px, env(safe-area-inset-left));
+    left: max(var(--hud-edge), env(safe-area-inset-left));
     right: auto;
     width: min(300px, calc(48% - 12px));
     display: grid;
@@ -137,9 +137,9 @@
   .drf-ui .drf-showcase,
   .drf-ui .drf-showcase[data-compact] {
     left: auto;
-    right: max(12px, env(safe-area-inset-right));
+    right: max(var(--hud-edge), env(safe-area-inset-right));
     bottom: max(8px, env(safe-area-inset-bottom));
-    width: min(380px, calc(100% - min(300px, calc(48% - 12px)) - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right)) - 12px));
+    width: min(380px, calc(100% - min(300px, calc(48% - 12px)) - max(var(--hud-edge), env(safe-area-inset-left)) - max(var(--hud-edge), env(safe-area-inset-right)) - 12px));
     padding: 3px 8px;
   }
   .drf-ui .drf-showcase[data-sheet=open] {
@@ -178,8 +178,8 @@
   .drf-ui .drf-workstation {
     top: calc(max(8px, env(safe-area-inset-top)) + 56px);
     bottom: calc(max(8px, env(safe-area-inset-bottom)) + 60px);
-    left: max(12px, env(safe-area-inset-left));
-    right: max(12px, env(safe-area-inset-right));
+    left: max(var(--hud-edge), env(safe-area-inset-left));
+    right: max(var(--hud-edge), env(safe-area-inset-right));
     width: auto;
     max-width: none;
   }

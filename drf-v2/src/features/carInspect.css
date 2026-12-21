@@ -17,7 +17,7 @@
   padding: 0 12px;
   background: var(--hud-surface);
   border: 1px solid var(--hud-border);
-  border-right: 2px solid var(--drf-red);
+  border-right: 2px solid var(--drf-accent);
   color: var(--drf-white);
   font: inherit;
   font-size: .75rem;
@@ -65,7 +65,7 @@
   padding: 0 16px;
   background: var(--hud-surface);
   border: 1px solid var(--hud-border);
-  border-left: 3px solid var(--drf-red);
+  border-left: 3px solid var(--drf-accent);
   color: var(--drf-white);
   font: inherit;
   font-size: .82rem;
@@ -87,7 +87,7 @@
 .drf-car-inspect-badge {
   padding: 9px 12px;
   background: var(--hud-surface);
-  border-right: 2px solid var(--drf-red);
+  border-right: 2px solid var(--drf-accent);
   color: var(--drf-white);
   font-size: .75rem;
   letter-spacing: .13em;
@@ -135,12 +135,12 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .drf-car-inspect-trigger {
     top: calc(max(8px, env(safe-area-inset-top)) + 56px);
-    right: max(12px, env(safe-area-inset-right));
+    right: max(var(--hud-edge), env(safe-area-inset-right));
     padding: 0 10px;
     font-size: .72rem;
   }
   .drf-car-inspect-hud {
-    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    padding: max(8px, env(safe-area-inset-top)) max(var(--hud-edge), env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(var(--hud-edge), env(safe-area-inset-left));
   }
   .drf-car-inspect-hint {
     padding: 6px 12px;

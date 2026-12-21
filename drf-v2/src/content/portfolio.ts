@@ -4,6 +4,9 @@ import { applyAuditEvidence } from './auditEvidence.ts'
 export const cvUrlFor = (profile: PortfolioContent['profile'], locale: Locale): string | null =>
   profile.cvUrls?.[locale] ?? profile.cvUrl
 
+export const technologyLabel = (technology: string, locale: Locale): string =>
+  technology === 'Sensores' ? (locale === 'pt' ? 'Sensores' : 'Sensors') : technology
+
 const text = (pt: string, en: string): Localized => ({ pt, en })
 const github = 'https://github.com/Daviramos7'
 const checkedAt = '2026-10-08'
@@ -172,7 +175,7 @@ const baselineContent: PortfolioContent = {
         'Protótipo que rega sozinho um vaso de cacto: o ESP32 lê a umidade do solo, a temperatura e a umidade do ar e aciona uma minibomba por relé. A rega funciona sem internet, e um painel online via MQTT mostra os dados e permite regar à distância.',
         'A prototype that waters a potted cactus on its own. An ESP32 reads soil moisture, air temperature and humidity, then drives a mini pump through a relay. Watering works offline, and an online MQTT panel shows live data and allows remote watering.',
       ),
-      technologies: ['ESP32', 'MQTT', 'Sensores / Sensors'],
+      technologies: ['ESP32', 'MQTT', 'Sensores'],
       repositoryUrl: `${github}/horta-inteligente-esp32`,
       evidenceIds: ['horta-user-brief'],
     }),

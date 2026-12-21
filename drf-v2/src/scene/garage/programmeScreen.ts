@@ -60,19 +60,19 @@ export function createProgrammeScreen(r: Resources, parent: Group, zone: ZoneId,
       path([[166,96],[198,96],[207,208],[239,292],[232,367],[209,399],[151,399],[128,367],[121,292],[153,208]],'#80c7d1',true)
       for(const y of [155,345]) { path([[88,y],[272,y]]);for(const x of [90,245]){ctx.fillStyle='#050b11';ctx.fillRect(x,y-25,26,50);ctx.strokeStyle='#8ea2aa';ctx.strokeRect(x,y-25,26,50)} }
       path([[137,106],[225,106]]);path([[126,389],[236,389]])
-      ctx.strokeStyle='#db5064';ctx.strokeRect(162,245,35,66)
+      ctx.strokeStyle='#17a7b8';ctx.strokeRect(162,245,35,66)
       text('DRF-01',48,58,250,28);text(en?'Original prototype':'Protótipo original',48,455,248,22)
     } else if(zone==='telemetry') {
       text('DEMO',48,58,240,30)
       for(let y=115;y<=385;y+=54)path([[45,y],[295,y]],'#244854')
       for(let x=45;x<=295;x+=50)path([[x,115],[x,385]],'#244854')
-      for(const [offset,color]of [[0,'#80c7d1'],[75,'#d84863']] as const){const p=Array.from({length:45},(_,i)=>[45+i*5.6,225+offset+Math.sin(i*.24)*43+Math.cos(i*.53)*15] as const);path(p,color)}
+      for(const [offset,color]of [[0,'#80c7d1'],[75,'#17a7b8']] as const){const p=Array.from({length:45},(_,i)=>[45+i*5.6,225+offset+Math.sin(i*.24)*43+Math.cos(i*.53)*15] as const);path(p,color)}
       text(en?'Ambient demonstration':'Demonstração ambiental',45,427,254,23)
     } else if(zone==='pit-wall') {
       text(en?'EXPERIENCE':'EXPERIÊNCIA',45,60,254,25)
       const count = Math.min(3,Math.max(1,presentation.lines.length))
       if(count>1)path([[78,145],[78,145+(count-1)*110]])
-      for(let n=0;n<count;n++){ctx.fillStyle=n===0?'#df5064':'#80c7d1';ctx.beginPath();ctx.arc(78,145+n*110,10,0,Math.PI*2);ctx.fill();path([[94,145+n*110],[272,145+n*110]])}
+      for(let n=0;n<count;n++){ctx.fillStyle=n===0?'#24bdd0':'#80c7d1';ctx.beginPath();ctx.arc(78,145+n*110,10,0,Math.PI*2);ctx.fill();path([[94,145+n*110],[272,145+n*110]])}
       text(en?'Public record':'Registro público',45,455,254,22)
     } else if(zone==='driver-profile') {
       text(en?'IDENTITY':'IDENTIDADE',45,60,254,27)
@@ -95,7 +95,7 @@ export function createProgrammeScreen(r: Resources, parent: Group, zone: ZoneId,
       ctx.font=`${index===0?700:500} ${block.font}px ${block.family}`;ctx.fillStyle=index===0?'#f0f4f2':'#dbe8ec'
       const start=49+block.y+block.font
       block.lines.forEach((line,i)=>ctx.fillText(line,350,start+i*block.font*1.3))
-      if(index===0){ctx.fillStyle='#b7314c';ctx.fillRect(350,start+(block.lines.length-1)*block.font*1.3+8,120,3)}
+      if(index===0){ctx.fillStyle='#17a7b8';ctx.fillRect(350,start+(block.lines.length-1)*block.font*1.3+8,120,3)}
     }
     if(!layout.fits){ctx.font=`500 26px ${bodyFont}`;ctx.fillStyle='#f0d0af';ctx.fillText(en?'Full text in reading':'Texto integral na leitura',350,260)}
     map.needsUpdate = true

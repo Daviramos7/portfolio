@@ -22,7 +22,7 @@ export const garageShellLayout = {
 export function createGarageShell(r: Resources, garage: Group) {
   const shell = new Group()
   shell.name = 'garage-enclosure-shell'
-  const { black, carbon, light, metal, panel, polymer, red, structure } = r.palette
+  const { black, carbon, light, metal, panel, polymer, accent, structure } = r.palette
   const { frontWallZ, frontInnerZ, doorHalfWidth, doorHeight, sideExtensionStartZ, extraTrussZ } = garageShellLayout
 
   // Full-width, full-height front wall sealed cleanly into floor (z <= 11.5), ceiling (y = 4.54..4.76)
@@ -36,7 +36,7 @@ export function createGarageShell(r: Resources, garage: Group) {
   const extLen = frontInnerZ - sideExtensionStartZ
   const extMidZ = sideExtensionStartZ + extLen * .5
   for (const side of [-1, 1] as const) {
-    r.box(shell, [.04, .22, extLen], [side * 8.26, .55, extMidZ], red)
+    r.box(shell, [.04, .22, extLen], [side * 8.26, .55, extMidZ], accent)
     r.box(shell, [.045, .06, extLen], [side * 8.24, 3.4, extMidZ], metal)
     for (const z of [8, 10]) {
       r.box(shell, [.15, 4.5, .12], [side * 8.18, 2.25, z], metal)
@@ -75,7 +75,7 @@ export function createGarageShell(r: Resources, garage: Group) {
   }
   r.box(shell, [doorWidth + .36, .22, .24], [0, doorHeight + .1, frontInnerZ - .1], structure)
   r.box(shell, [doorWidth, .36, .34], [0, doorHeight + .39, frontInnerZ - .15], carbon)
-  r.box(shell, [doorWidth, .055, .04], [0, doorHeight + .23, frontInnerZ - .33], red)
+  r.box(shell, [doorWidth, .055, .04], [0, doorHeight + .23, frontInnerZ - .33], accent)
   r.box(shell, [doorWidth - .6, .045, .07], [0, doorHeight - .03, frontInnerZ - .23], light)
   r.box(shell, [doorWidth, doorHeight, .08], [0, doorHeight * .5, doorZ], polymer).name = 'front-bay-shutter'
   for (let i = 0; i < 11; i++) {
@@ -92,7 +92,7 @@ export function createGarageShell(r: Resources, garage: Group) {
   const flankWidth = flankOuterX - flankInnerX
   const flankMidX = (flankInnerX + flankOuterX) * .5
   for (const side of [-1, 1] as const) {
-    r.box(shell, [flankWidth, .22, .04], [side * flankMidX, .55, frontInnerZ - .02], red)
+    r.box(shell, [flankWidth, .22, .04], [side * flankMidX, .55, frontInnerZ - .02], accent)
     r.box(shell, [flankWidth, .06, .045], [side * flankMidX, 3.4, frontInnerZ - .03], metal)
     r.box(shell, [.12, 4.5, .14], [side * 5.55, 2.25, frontInnerZ - .06], metal)
 

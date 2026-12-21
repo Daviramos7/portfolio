@@ -8,7 +8,7 @@
 .drf-instrument-console > label { grid-column: 1 / -1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .drf-instrument-console select { min-width: 0; width: 100%; padding: 8px; color: var(--drf-white); background: var(--drf-carbon); border: 1px solid var(--drf-metal); font-size: .75rem; }
 .drf-instrument-toolbar { display: flex; border: 1px solid var(--drf-metal); }
-.drf-instrument-toolbar button { display: grid; place-items: center; width: 40px; height: 44px; background: var(--drf-carbon); border: 0; }
+.drf-instrument-toolbar button { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; background: var(--drf-carbon); border: 0; }
 .drf-instrument-toolbar button + button { border-left: 1px solid #73798280; }
 .drf-instrument-toolbar button:last-child { border-left: 2px solid var(--drf-metal); }
 .drf-instrument-toolbar button:disabled { opacity: .45; cursor: default; }
@@ -20,6 +20,7 @@
 .drf-instrument-metadata dt { font-size: .65rem; color: var(--drf-metal); }
 .drf-instrument-metadata dd { font-size: .75rem; margin: 0; overflow-wrap: break-word; }
 .drf-instrument-credit { display: block; margin-top: 24px; color: var(--drf-metal); font-size: .65rem; }
+.drf-instrument-credit a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; padding-inline: 2px; }
 .drf-number-line { display: inline-flex; }
 .drf-number-window { display: inline-block; overflow: hidden; vertical-align: bottom; }
 .drf-number-glyph { display: inline-block; }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronUp, Crosshair, Download, Globe, Rotate3d, SlidersHorizontal, X } from 'lucide-react'
 import type { PortfolioShellProps, Project } from '../contracts/index.ts'
-import { cvUrlFor } from '../content/portfolio.ts'
+import { cvUrlFor, technologyLabel } from '../content/portfolio.ts'
 import { uiLabels } from './uiLabels.ts'
 import { EnvironmentControls } from './EnvironmentControls.tsx'
 import { useCompactHud } from '../hooks/ui/useCompactHud.ts'
@@ -354,7 +354,7 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
             <p className="drf-program-summary">{program.summary[state.locale]}</p>
             {program.technologies.length > 0 && (
               <ul className="drf-program-stack" aria-label={t.stack}>
-                {program.technologies.slice(0, 4).map(technology => <li key={technology}>{technology}</li>)}
+                {program.technologies.slice(0, 4).map(technology => <li key={technology}>{technologyLabel(technology, state.locale)}</li>)}
               </ul>
             )}
           </div>

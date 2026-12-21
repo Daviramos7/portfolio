@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { cvUrlFor, portfolioContent } from '../src/content/portfolio.ts'
+import { cvUrlFor, portfolioContent, technologyLabel } from '../src/content/portfolio.ts'
 import { cdpCommandTimeoutMs } from './cdpBrowser.mjs' // fila 26: shared transport limit (see cdpBrowser.mjs)
 
 // Run with compiled preview on 5175; override URL/Chrome/evidence directory via env.
@@ -117,7 +117,7 @@ try {
           await waitFor(`document.querySelector('.drf-program-title').textContent===${JSON.stringify(project.title[locale])}`)
           await frames()
           const actual=await evaluate(`(()=>{const e=document.querySelector('.drf-program-context'),r=e.getBoundingClientRect();const nodes=[document.querySelector('.drf-program-title'),e.querySelector('.drf-program-summary'),...e.querySelectorAll('.drf-program-stack li'),...e.querySelectorAll('button,a')];const bounds=nodes.map(n=>{const b=n.getBoundingClientRect();return {text:n.textContent,top:b.top,bottom:b.bottom,left:b.left,right:b.right,unoccluded:n.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))}});return {summary:e.querySelector('.drf-program-summary').textContent,stack:[...e.querySelectorAll('.drf-program-stack li')].map(x=>x.textContent),links:[...e.querySelectorAll('a')].map(x=>x.getAttribute('href')),bounds,inside:r.top>=0&&r.bottom<=innerHeight&&bounds.every(b=>b.unoccluded&&b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth),stackOverflow:e.querySelector('.drf-program-stack').scrollWidth>e.querySelector('.drf-program-stack').clientWidth,caseVisible:e.querySelector('button').getBoundingClientRect().bottom<=innerHeight}})()`)
-          samples.push({width,locale,projectId:project.id,...actual});check(actual.summary===project.summary[locale] && JSON.stringify(actual.stack)===JSON.stringify(project.technologies.slice(0,4)),`catalogue summary and card stack (first 4) ${width}/${locale}/${project.id}`)
+          samples.push({width,locale,projectId:project.id,...actual});check(actual.summary===project.summary[locale] && JSON.stringify(actual.stack)===JSON.stringify(project.technologies.slice(0,4).map(tech => technologyLabel(tech, locale))),`catalogue summary and card stack (first 4) ${width}/${locale}/${project.id}`)
           check(actual.inside&&actual.caseVisible&&!actual.stackOverflow&&await noOverflow(),`context and case fit ${width}/${locale}/${project.id}`)
           check(JSON.stringify(actual.links)===JSON.stringify([project.repositoryUrl,project.demoUrl].filter(Boolean)),`only real links ${width}/${locale}/${project.id}`)
           await evaluate('Promise.all(document.querySelector(".drf-program-identity").getAnimations({subtree:true}).map(a=>a.finished)).then(()=>true)');await shot(`${width}-${locale}-${project.id}`)

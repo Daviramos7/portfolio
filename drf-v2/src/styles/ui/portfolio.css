@@ -5,7 +5,7 @@
 .drf-ui h1 { font-size: clamp(2.25rem,5vw,4.5rem); max-width: 12ch; margin-block: .65rem 1.25rem; }
 .drf-ui h2 { font-size: clamp(1.8rem,3vw,2.8rem); }
 .drf-ui h3 { font-size: 1.4rem; }
-.drf-ui h4 { font-size: 1.05rem; letter-spacing: 0; }
+.drf-ui h4, .drf-ui h3.drf-section-subhead { font-family: var(--drf-font-body); font-size: 1.05rem; font-weight: 600; letter-spacing: 0; }
 .drf-ui button, .drf-ui a { -webkit-tap-highlight-color: transparent; }
 .drf-ui button { font: inherit; color: inherit; cursor: pointer; }
 .drf-ui button:disabled { cursor: default; color: var(--drf-metal); }
@@ -21,24 +21,24 @@
 .drf-code, .drf-field-label { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--drf-metal); font-weight: 600; }
 .drf-lead { font-size: 1.08rem; max-width: 70ch; }
 .drf-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.drf-skip { position: absolute; top: .5rem; left: 1rem; transform: translateY(-200%); padding: .8rem; background: var(--drf-carbon); z-index: 10; }
+.drf-skip { position: absolute; top: .5rem; left: 1rem; transform: translateY(-200%); display: inline-flex; align-items: center; min-height: 44px; padding: .6rem 1rem; background: var(--drf-carbon); border: 1px solid var(--drf-accent); border-left: 3px solid var(--drf-accent); color: var(--drf-white); z-index: 20; }
 .drf-skip:focus { transform: none; }
-.drf-header { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; border-top: 3px solid var(--drf-red); padding-block: 1.25rem; border-bottom: 1px solid var(--ui-border); }
+.drf-header { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; border-top: 3px solid var(--drf-accent); padding-block: 1.25rem; border-bottom: 1px solid var(--ui-border); }
 .drf-brand { display: flex; align-items: center; gap: 1rem; }
 .drf-monogram { display: flex; align-items: center; gap: .5rem; font-size: 1.75rem; font-weight: 850; letter-spacing: -.08em; }
-.drf-monogram > span { align-self: start; background: var(--drf-red); color: var(--drf-white); font-size: .7rem; padding: .15rem .35rem; letter-spacing: 0; }
+.drf-monogram > span { align-self: start; background: var(--drf-accent-surface); color: var(--drf-white); font-size: .7rem; padding: .15rem .35rem; letter-spacing: 0; }
 .drf-wordmark { font-size: .85rem; font-weight: 750; letter-spacing: .1em; }
 .drf-brand .drf-muted { font-size: .75rem; }
 .drf-preferences { display: flex; flex-wrap: wrap; gap: .75rem; }
 .drf-segment { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--ui-border); border-radius: .25rem; padding: .2rem .2rem .2rem .6rem; }
-.drf-segment button { min-width: 40px; min-height: 44px; padding: .5rem .7rem; background: transparent; border: 0; border-radius: .1rem; font-size: .8rem; font-weight: 600; }
+.drf-segment button { min-width: 44px; min-height: 44px; padding: .5rem .7rem; background: transparent; border: 0; border-radius: .1rem; font-size: .8rem; font-weight: 600; }
 .drf-segment button[aria-pressed=true] { background: var(--drf-white); color: var(--drf-black); font-weight: 700; }
 .drf-intro { display: grid; grid-template-columns: 1fr 15rem; gap: 2rem; padding-block: 3.5rem; align-items: end; }
-.drf-team-note { color: var(--drf-metal); font-size: .75rem; border-left: 2px solid var(--drf-red); padding-left: .85rem; }
+.drf-team-note { color: var(--drf-metal); font-size: .75rem; border-left: 2px solid var(--drf-accent); padding-left: .85rem; }
 .drf-zone-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); border: 1px solid var(--ui-border); }
 .drf-zone-nav button { display: flex; flex-direction: column; align-items: start; gap: .65rem; text-align: left; background: var(--drf-carbon); padding: 1rem; border: 0; border-bottom: 3px solid transparent; min-height: 94px; font-size: .85rem; }
 .drf-zone-nav button + button { border-left: 1px solid var(--ui-border); }
-.drf-zone-nav button[aria-current] { border-bottom-color: var(--drf-white); background: var(--drf-red); font-weight: 650; }
+.drf-zone-nav button[aria-current] { border-bottom-color: var(--drf-white); background: var(--drf-accent-surface); font-weight: 650; }
 .drf-zone-nav button[aria-current] .drf-code { color: var(--drf-white); }
 .drf-status-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid var(--ui-border); font-size: .8rem; color: var(--drf-metal); }
 .drf-environment { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -58,9 +58,9 @@
 .drf-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .6rem 1rem; background: var(--drf-carbon); border: 1px solid var(--ui-border); border-radius: .2rem; font-size: .85rem !important; width: fit-content; text-decoration: none; }
 .drf-ui a.drf-button { text-decoration: none; }
 .drf-ui a.drf-button:hover { box-shadow: inset 0 0 0 1px var(--drf-metal); border-color: var(--drf-white); }
-.drf-primary { background: var(--drf-red); border-color: var(--drf-metal); }
+.drf-primary { background: var(--drf-accent-surface); border-color: var(--drf-metal); }
 .drf-ui button:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--drf-metal); }
-.drf-reading { margin-top: 2rem; padding: clamp(1rem,4vw,3rem); border: 1px solid var(--drf-metal); border-top: 4px solid var(--drf-red); background: var(--drf-carbon); }
+.drf-reading { margin-top: 2rem; padding: clamp(1rem,4vw,3rem); border: 1px solid var(--drf-metal); border-top: 4px solid var(--drf-accent); background: var(--drf-carbon); }
 .drf-reading-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
 .drf-reading > h2 { margin-bottom: 2rem; }
 .drf-project-detail { display: grid; gap: 1.5rem; }
@@ -70,7 +70,7 @@
 .drf-ui dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .5rem; }
 .drf-ui dd { margin: 0; }
 .drf-callout { border-left: 3px solid var(--drf-metal); padding: 1rem; background: var(--drf-black); }
-.drf-callout h4 { margin-bottom: .75rem; }
+.drf-callout :is(h3, h4) { margin-bottom: .75rem; }
 .drf-text-list { padding-left: 1.25rem; }
 .drf-text-list li + li { margin-top: .6rem; }
 .drf-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
@@ -79,12 +79,13 @@
 .drf-metric-value span { color: var(--drf-metal); font-size: .9rem; letter-spacing: 0; }
 .drf-evidence { padding-left: 1.1rem; font-size: .85rem; }
 .drf-evidence li + li { margin-top: .75rem; }
+.drf-evidence a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; padding-block: 6px; }
 .drf-evidence small { display: block; font-size: .75rem; margin-top: .3rem; }
 .drf-links { display: flex; flex-wrap: wrap; gap: 1rem; }
-.drf-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.drf-links a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
 .drf-reading > :is(.drf-lead,.drf-timeline,.drf-performance,.drf-strategies,.drf-metrics,h3,.drf-text-list) { margin-bottom: 1.5rem; }
 .drf-timeline { display: grid; gap: 1.5rem; }
-.drf-timeline article { border-left: 2px solid var(--drf-red); padding-left: 1.5rem; display: grid; gap: 1rem; }
+.drf-timeline article { border-left: 2px solid var(--drf-accent); padding-left: 1.5rem; display: grid; gap: 1rem; }
 .drf-performance { border: 1px solid var(--ui-border); padding: 1.5rem; display: grid; gap: 1rem; }
 .drf-performance article { display: grid; gap: 1rem; }
 .drf-strategies { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
@@ -109,7 +110,7 @@
 .drf-recruiter-section { display: grid; gap: 1.1rem; }
 .drf-recruiter-section > h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
 .drf-recruiter-experience { display: grid; gap: .75rem; }
-.drf-recruiter-exp-card { border: 1px solid var(--ui-border); border-left: 3px solid var(--drf-red); background: var(--drf-carbon); padding: 1rem 1.25rem; display: grid; gap: .35rem; }
+.drf-recruiter-exp-card { border: 1px solid var(--ui-border); border-left: 3px solid var(--drf-accent); background: var(--drf-carbon); padding: 1rem 1.25rem; display: grid; gap: .35rem; }
 .drf-recruiter-exp-head { font-size: .95rem; color: var(--drf-white); line-height: 1.4; }
 .drf-recruiter-exp-head strong { font-weight: 650; }
 .drf-recruiter-exp-summary { color: var(--drf-metal); font-size: .9rem; line-height: 1.45; max-width: 82ch; }
@@ -121,7 +122,7 @@
 .drf-recruiter-card:has(.drf-recruiter-details[open]) .drf-recruiter-card-summary { -webkit-line-clamp: unset; display: block; overflow: visible; }
 .drf-recruiter-card-footer { display: grid; gap: .55rem; padding-top: .65rem; border-top: 1px solid #73798280; margin-top: auto; }
 .drf-recruiter-card-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
-.drf-recruiter-card-links a { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; font-size: .85rem; }
+.drf-recruiter-card-links a { display: inline-flex; align-items: center; gap: .25rem; min-width: 44px; min-height: 44px; font-size: .85rem; }
 .drf-recruiter-details { border-top: 1px solid #73798255; }
 .drf-recruiter-card-footer > .drf-recruiter-details:first-child { border-top: 0; }
 .drf-recruiter-details-toggle { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; padding: .25rem 0; cursor: pointer; list-style: none; font-size: .85rem; font-weight: 600; color: var(--drf-white); }
@@ -150,7 +151,10 @@
 @media (max-width: 600px) {
   .drf-ui[data-view-mode=recruiter] .drf-header { gap: .5rem; }
   .drf-ui[data-view-mode=recruiter] .drf-brand { display: none; }
-  .drf-ui[data-view-mode=recruiter] .drf-preferences { gap: .5rem; }
+  .drf-ui[data-view-mode=recruiter] .drf-preferences { gap: .4rem; }
+  .drf-ui[data-view-mode=recruiter] .drf-segment { padding: .15rem .15rem .15rem .4rem; gap: 1px; }
+  .drf-ui[data-view-mode=recruiter] .drf-segment button { min-width: 44px; padding: .5rem .25rem; }
+  .drf-ui[data-view-mode=recruiter] #drf-return-garage { padding: .5rem .65rem; font-size: .8rem !important; }
   .drf-recruiter-nav { flex: 1 1 100%; }
   .drf-recruiter-nav select { width: 100%; max-width: none; }
   .drf-ui[data-view-mode=recruiter] [id] { scroll-margin-top: 148px; }
