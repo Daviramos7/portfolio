@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowRight, ArrowUpRight, BookOpen, Gauge } from 'lucide-react'
+import drf01RearUrl from '../assets/drf01-rear.svg?inline'
 import type { Locale, ViewMode } from '../contracts/index.ts'
 import {
   ENTRY_LAUNCH_DURATION_MS,
@@ -49,6 +50,11 @@ export function EntryScreen({ locale, profileName, reducedMotion, onChoose }: En
     })
     rafsRef.current.push(rafId)
   }, [])
+
+  const effectiveReducedMotion = reducedMotion
+    || (typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   const triggerChoice = useCallback((mode: ViewMode) => {
     if (launchingRef.current) return
@@ -137,16 +143,18 @@ export function EntryScreen({ locale, profileName, reducedMotion, onChoose }: En
   }
 
   const signalState = phase === 'launching' ? 'green' : redLights > 0 ? 'red' : 'standby'
+  const launchCarActive = phase === 'launching' && !effectiveReducedMotion
 
   return (
     <div
       className="drf-entry"
       lang={locale}
-      data-reduced-motion={reducedMotion ? 'true' : 'false'}
+      data-reduced-motion={effectiveReducedMotion ? 'true' : 'false'}
       data-phase={phase}
       data-red-lights={phase === 'launching' ? 0 : redLights}
       data-signal={signalState}
       data-target-mode={targetMode ?? ''}
+      data-launch-car={launchCarActive ? 'active' : 'none'}
     >
       <div className="drf-entry-backdrop" aria-hidden="true">
         <div className="drf-entry-wash drf-entry-wash-red" />
@@ -265,6 +273,44 @@ export function EntryScreen({ locale, profileName, reducedMotion, onChoose }: En
           </p>
         </div>
       </div>
+
+      {launchCarActive && (
+        <div className="drf-entry-launch-layer" data-entry-launch="active" aria-hidden="true">
+          <div className="drf-entry-road-stage" data-entry-road="active">
+            <div className="drf-entry-road-plane">
+              <div className="drf-entry-road-surface">
+                <span className="drf-road-edge drf-road-edge-left" />
+                <span className="drf-road-edge drf-road-edge-right" />
+                <span className="drf-road-dash-track drf-road-dash-left" />
+                <span className="drf-road-dash-track drf-road-dash-center" />
+                <span className="drf-road-dash-track drf-road-dash-right" />
+                <span className="drf-road-bars" />
+              </div>
+            </div>
+          </div>
+
+          <div className="drf-entry-chase-lane">
+            <div className="drf-entry-car-wrap" data-entry-car="drf01" data-car-view="rear">
+              <div className="drf-entry-rear-trail" data-entry-trail="active">
+                <span className="drf-entry-rear-ground-glow" />
+                <span className="drf-entry-rear-core-jet" />
+                <span className="drf-entry-rear-wake drf-entry-rear-wake-left" />
+                <span className="drf-entry-rear-wake drf-entry-rear-wake-right" />
+                <span className="drf-entry-rear-rain-streak" />
+              </div>
+              <img
+                src={drf01RearUrl}
+                alt=""
+                className="drf-entry-car"
+                width={360}
+                height={201}
+                decoding="sync"
+                draggable={false}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="drf-entry-veil" aria-hidden="true" />
     </div>

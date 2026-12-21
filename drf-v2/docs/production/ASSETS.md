@@ -328,3 +328,26 @@ exportação temporária de teste):
 | `drf01-show-r3` + Meshopt (`EXT_meshopt_compression`) | 768.660 (−46,3%) | 478.930 (−31,8%) | `meshopt_decoder.module.js` (29.256 B) | 6,46 ms (+1,41 ms) |
 | `drf01-show-r3` + Draco (`KHR_draco_mesh_compression`, nv. 6) | 417.948 (−70,8%) | 361.695 (−48,5%) | `draco_decoder.wasm` + wrapper (250.876 B) | 18,34 ms só decode (+6,10 ms init WASM) |
 | `drf01-leve-r2.glb` (original, adotado) | 170.580 | 56.336 | 0 B | 1,09 ms |
+
+## Silhueta traseira DRF-01 — `src\assets\drf01-rear.svg` (M31c v2, 21/12/2026)
+
+Origem: **gerada por script** em `drf-v2\tools\extract-drf01-silhouette.mjs` diretamente a partir da malha de
+`drf-v2\public\models\car\drf01-show-r3.glb` (sem asset externo, sem marca real, sem carregar GLB nem WebGL na tela de
+entrada). Substitui o perfil lateral da v1 (`drf01-silhouette.svg`, removido por não ser mais usado). Licença: obra
+própria derivada do modelo autoral do repositório.
+
+- **Método:** carrega `drf01-show-r3.glb` com `GLTFLoader` (`three` em Node), posiciona uma câmera de perspectiva de
+  perseguição baixa atrás do carro olhando ao longo de `−X → +X` (`position = [-4,65, 1,18, 0]`, `lookAt = [0, 0,44, 0]`,
+  `fov = 31°`), rasteriza todos os triângulos sólidos com Z-buffer em grade `900×600` (recortada simetricamente em
+  `783×437`) separando as camadas visíveis por peça/material (silhueta geral, pneus, carbono/difusor/suspensão,
+  carroceria/sidepods, halo/cockpit, asa traseira, faixa ciano `#17a7b8`, faixa branca `#f1f1ee` e luz de chuva
+  traseira), aplica fechamento morfológico de 1 px nas massas principais, extrai contornos fechados exatos via boundary
+  edge tracing, suaviza degraus ortogonais e simplifica com Ramer-Douglas-Peucker.
+- **Comando (a partir de `drf-v2\`):** `node tools/extract-drf01-silhouette.mjs`
+- **Uso:** importado como asset estático SVG inline em `src\features\EntryScreen.tsx` para a arrancada em câmera de
+  perseguição da tela de entrada no sinal verde (CSS/SVG puro, oculto em `prefers-reduced-motion`).
+
+| Arquivo | Onde fica | Bytes | SHA-256 |
+| --- | --- | --- | --- |
+| Fonte `drf01-show-r3.glb` | `drf-v2\public\models\car\` (no Git) | 1.430.524 | `a4bf5a7b1ea1b538bede9af61579b8198869f0b892348935ba64e80a3b7c7243` |
+| `drf01-rear.svg` | `drf-v2\src\assets\` (no Git, viewBox `0 0 360 200.9`) | 14.741 | `f92169c64718ee1d291de1daa111daa4eb47b70e04ada1504285e9901e6c085d` |
