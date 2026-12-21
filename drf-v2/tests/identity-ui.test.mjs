@@ -206,7 +206,7 @@ try {
     await click('#drf-inspect');await waitFor('!!document.querySelector(".drf-telemetry-instrument")')
     await command('Browser.grantPermissions',{origin:new URL(base).origin,permissions:['clipboardReadWrite','clipboardSanitizedWrite']},false)
     await shot('sequence-copy-01-390-en')
-    await click('[aria-label="Copy measurement and context"]')
+    await click('[aria-label="Copy result and context"]')
     await waitFor('document.querySelector(".drf-copy-feedback")?.textContent.includes("copied")')
     const receipt=await evaluate('navigator.clipboard.readText()')
     const metric=portfolioContent.metrics[0]
@@ -215,7 +215,7 @@ try {
     for(const source of portfolioContent.evidence.filter(e=>metric.evidenceIds.includes(e.id))) check(receipt.includes(source.label.en),'clipboard source identifiable '+source.id)
     await shot('sequence-copy-02-390-en')
     await evaluate('window.__originalClipboardWrite=navigator.clipboard.writeText;navigator.clipboard.writeText=()=>Promise.reject(new Error("fixture denied"));true')
-    await click('[aria-label="Copy measurement and context"]')
+    await click('[aria-label="Copy result and context"]')
     await waitFor('document.querySelector(".drf-copy-feedback")?.textContent.includes("Could not")')
     check(await evaluate('!document.querySelector(".drf-copy-feedback").textContent.includes("copied")'),'clipboard rejection never reports success')
     await evaluate('navigator.clipboard.writeText=window.__originalClipboardWrite;true')

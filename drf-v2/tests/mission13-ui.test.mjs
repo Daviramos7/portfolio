@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { portfolioContent } from '../src/content/portfolio.ts'
+import { portfolioContent, technologyLabel } from '../src/content/portfolio.ts'
 import { cdpCommandTimeoutMs } from './cdpBrowser.mjs' // fila 26: shared transport limit (see cdpBrowser.mjs)
 
 // Run with compiled preview on 5175; override URL/Chrome/evidence directory via env.
@@ -106,7 +106,7 @@ try {
       return {title:root.querySelector('.drf-program-title').textContent,summary:root.querySelector('.drf-program-summary').textContent,stack:[...root.querySelectorAll('.drf-program-stack li')].map(e=>e.textContent),links:[...root.querySelectorAll('.drf-program-context-actions a')].map(e=>e.getAttribute('href')),height:rect.height,tagSize:parseFloat(getComputedStyle(root.querySelector('.drf-program-stack li')).fontSize),visible:elements.every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.top>=rect.top&&r.bottom<=rect.bottom&&r.left>=rect.left&&r.right<=rect.right&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})}
     })()`)
     check(result.title===project.title[locale]&&result.summary===project.summary[locale],label+' canonical title/summary')
-    check(JSON.stringify(result.stack)===JSON.stringify(project.technologies.slice(0,4)),label+' card technologies (first 4)')
+    check(JSON.stringify(result.stack)===JSON.stringify(project.technologies.slice(0,4).map(tech => technologyLabel(tech, locale))),label+' card technologies (first 4)')
     check(JSON.stringify(result.links)===JSON.stringify([project.repositoryUrl,project.demoUrl].filter(Boolean)),label+' exact real links')
     check(result.visible&&result.tagSize>=13,label+' visible and readable context')
     check(await noOverflow(),label+' no overflow')
@@ -146,7 +146,7 @@ try {
           return {scrollTop:body.scrollTop,height:r.height,contentHeight:body.scrollHeight,visible:elements.every(e=>{const q=e.getBoundingClientRect();return q.top>=tabs.bottom&&q.bottom<=r.bottom&&e.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2))}),stack:[...body.querySelectorAll('.drf-chips li')].map(e=>e.textContent)}
         })()`)
         check(reading.scrollTop===0 && reading.visible,width+'/'+locale+'/'+project.id+' summary and all tags in initial case fold')
-        check(JSON.stringify(reading.stack)===JSON.stringify(project.technologies),'case preserves all technologies')
+        check(JSON.stringify(reading.stack)===JSON.stringify(project.technologies.map(tech => technologyLabel(tech, locale))),'case preserves all technologies')
         check(await evaluate('document.querySelector("canvas")===window.__m13canvas'),'case preserves canvas')
         await shot('case-'+width+'-'+locale+'-'+project.id)
         await key('Escape');await frames()

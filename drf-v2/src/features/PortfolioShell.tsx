@@ -51,8 +51,12 @@ export function PortfolioShell({ content, state, actions, entryOpen = false, chi
 
   return <div className="drf-ui" data-view-mode={state.mode} data-reduced-motion={state.reducedMotion} data-reading-open={state.panelOpen} lang={state.locale} aria-hidden={entryOpen || undefined}>
     {recruiter ? <RecruiterView content={content} state={state} actions={uiActions} showAllProjects={showAllProjects} onToggleAllProjects={() => setShowAllProjects(all => !all)} /> : <>
+      <a className="drf-skip" href="#drf-reading" onClick={event => {
+        event.preventDefault()
+        if (state.panelOpen) headingRef.current?.focus({ preventScroll: true })
+        else inspect(document.getElementById('drf-inspect') as HTMLButtonElement)
+      }}>{t.skip}</a>
       <div className="drf-immersive-stage">{children}</div>
-      <a className="drf-skip" href="#drf-reading" onClick={event => { event.preventDefault(); inspect(document.getElementById('drf-inspect') as HTMLButtonElement) }}>{t.skip}</a>
       <ImmersiveHud content={content} state={state} actions={uiActions} program={program} onChoose={onChoose} onInspect={inspect} onClose={close} entryOpen={entryOpen} />
 
       {(failed || state.renderStatus === 'idle' || state.renderStatus === 'loading') && <section className="drf-scene-notice" aria-label={t.identity}>

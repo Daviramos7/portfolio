@@ -1,4 +1,5 @@
 import type { Locale, Metric, PortfolioContent, Project } from '../../contracts/index.ts'
+import { technologyLabel } from '../../content/portfolio.ts'
 import { uiLabels } from '../../features/uiLabels.ts'
 import { InstrumentValue } from './InstrumentValue.tsx'
 import { EvidenceExplorer } from './EvidenceExplorer.tsx'
@@ -20,14 +21,15 @@ export function EvidenceList({ content, locale, ids }: ContentProps & { ids: rea
   ) : null
 }
 
-export function MetricCards({ content, locale, metrics = content.metrics }: ContentProps & { metrics?: readonly Metric[] }) {
+export function MetricCards({ content, locale, metrics = content.metrics, headingLevel = 4 }: ContentProps & { metrics?: readonly Metric[]; headingLevel?: 3 | 4 }) {
   const t = uiLabels(locale)
+  const Heading = headingLevel === 3 ? 'h3' : 'h4'
   return metrics.length ? <div className="drf-metrics">{metrics.map(metric => {
     const project = content.projects.find(project => project.id === metric.projectId)
-    const unit = metric.unit === 'records' ? t.records : metric.unit
+    const unit = metric.unit === 'records' ? t.records : metric.unit === 'tests' ? t.tests : metric.unit
     return <article className="drf-metric" key={metric.id}>
       <span className="drf-tag">{t[metric.state]}</span>
-      <h4>{metric.label[locale]}</h4>
+      <Heading className={headingLevel === 3 ? 'drf-section-subhead' : undefined}>{metric.label[locale]}</Heading>
       <p className="drf-metric-value"><InstrumentValue value={metric.value === null ? '—' : new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-US', { maximumFractionDigits: 20 }).format(metric.value)} /> <span className="drf-metric-unit">{unit}</span></p>
       {project && <p className="drf-muted">{project.title[locale]}</p>}
       <dl><div><dt>{t.unit}</dt><dd>{unit}</dd></div><div><dt>{t.period}</dt><dd>{metric.period[locale]}</dd></div>
@@ -45,28 +47,28 @@ export function ProjectDetail({ project, content, locale, section = 'all', quali
   const overview = section === 'all' || section === 'overview'
   const engineering = section === 'all' || section === 'engineering'
   const evidence = section === 'all' || section === 'evidence'
-  const sources = project.evidenceIds.length > 0 ? <><h4>{t.sources}</h4>{section === 'all' ? <EvidenceList content={content} locale={locale} ids={project.evidenceIds} /> : <EvidenceExplorer content={content} locale={locale} ids={project.evidenceIds} />}</> : null
+  const sources = project.evidenceIds.length > 0 ? <><h3 className="drf-section-subhead">{t.sources}</h3>{section === 'all' ? <EvidenceList content={content} locale={locale} ids={project.evidenceIds} /> : <EvidenceExplorer content={content} locale={locale} ids={project.evidenceIds} />}</> : null
   return <div className="drf-project-detail">
     {overview && <>
     {qualification && <p className="drf-tag">{project.contentStatus === 'pending-evidence' ? t.pending : t.reviewed}</p>}
     {project.subtitle && <p className="drf-code drf-project-subtitle">{project.subtitle[locale]}</p>}
     <p className="drf-lead">{project.summary[locale]}</p>
-    {project.technologies.length > 0 && <div className="drf-case-stack"><h4>{t.stack}</h4><ul className="drf-chips">{project.technologies.map(tech => <li key={tech}>{tech}</li>)}</ul></div>}
-    {project.highlights.length > 0 && <><h4>{t.highlights}</h4><ul className="drf-text-list drf-project-highlights">{project.highlights.map((item, i) => <li key={i}>{item[locale]}</li>)}</ul></>}
+    {project.technologies.length > 0 && <div className="drf-case-stack"><h3 className="drf-section-subhead">{t.stack}</h3><ul className="drf-chips">{project.technologies.map(tech => <li key={tech}>{technologyLabel(tech, locale)}</li>)}</ul></div>}
+    {project.highlights.length > 0 && <><h3 className="drf-section-subhead">{t.highlights}</h3><ul className="drf-text-list drf-project-highlights">{project.highlights.map((item, i) => <li key={i}>{item[locale]}</li>)}</ul></>}
     {(project.problem || project.contribution || project.productStatus) && <dl className="drf-facts">
       {project.problem && <div><dt>{t.problem}</dt><dd>{project.problem[locale]}</dd></div>}
       {project.contribution && <div><dt>{t.contribution}</dt><dd>{project.contribution[locale]}</dd></div>}
       {project.productStatus && <div><dt>{t.productStatus}</dt><dd>{project.productStatus[locale]}</dd></div>}
     </dl>}
-    {project.results.length > 0 && <><h4>{t.results}</h4><ul className="drf-text-list">{project.results.map((result, i) => <li key={i}>{result[locale]}</li>)}</ul></>}
+    {project.results.length > 0 && <><h3 className="drf-section-subhead">{t.results}</h3><ul className="drf-text-list">{project.results.map((result, i) => <li key={i}>{result[locale]}</li>)}</ul></>}
     </>}
     {engineering && <>
-    {project.decisions.length > 0 && <><h4>{t.decisions}</h4><ul className="drf-text-list">{project.decisions.map((decision, i) => <li key={i}>{decision[locale]}</li>)}</ul></>}
-    {project.limitations.length > 0 && <div className="drf-callout"><h4>{t.limitations}</h4><ul className="drf-text-list">{project.limitations.map((limit, i) => <li key={i}>{limit[locale]}</li>)}</ul></div>}
+    {project.decisions.length > 0 && <><h3 className="drf-section-subhead">{t.decisions}</h3><ul className="drf-text-list">{project.decisions.map((decision, i) => <li key={i}>{decision[locale]}</li>)}</ul></>}
+    {project.limitations.length > 0 && <div className="drf-callout"><h3 className="drf-section-subhead">{t.limitations}</h3><ul className="drf-text-list">{project.limitations.map((limit, i) => <li key={i}>{limit[locale]}</li>)}</ul></div>}
     </>}
     {evidence && <>
     {section === 'evidence' && sources}
-    {metrics.length > 0 && <><h4>{content.zones.find(zone => zone.id === 'telemetry')?.label[locale]}</h4><MetricCards content={content} locale={locale} metrics={metrics} /></>}
+    {metrics.length > 0 && <><h3 className="drf-section-subhead">{content.zones.find(zone => zone.id === 'telemetry')?.label[locale]}</h3><MetricCards content={content} locale={locale} metrics={metrics} /></>}
     {section === 'all' && sources}
     </>}
     {overview && <>

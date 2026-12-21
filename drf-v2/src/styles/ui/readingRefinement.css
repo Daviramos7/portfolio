@@ -7,7 +7,7 @@
 .drf-ui .drf-program-summary { font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
 .drf-ui .drf-program-title { margin-bottom: 6px; }
 .drf-project-detail { gap: 16px; }
-.drf-case-stack h4 { margin-bottom: 10px; }
+.drf-case-stack :is(h3, h4) { margin-bottom: 10px; }
 .drf-case-stack { scroll-margin-top: 80px; }
 .drf-hud-header:has(details[open]) { z-index: 6; }
 .drf-ui .drf-workstation-heading { padding: 12px 20px; }

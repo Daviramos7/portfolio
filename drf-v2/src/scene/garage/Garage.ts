@@ -16,7 +16,7 @@ const deskTop = 1 - consoleDrop
 
 export function createGarage(r: Resources) {
   const garage = new Group(); garage.name = 'DRF-interior-workshop'
-  const { carbon, floor, black, red, white, metal, panel, structure, polymer, light, taskLight, tire } = r.palette
+  const { carbon, floor, black, red, accent, white, metal, panel, structure, polymer, light, taskLight, tire } = r.palette
   const screens: ReturnType<typeof createProgrammeScreen>[] = []
   const screen = (parent: Group, zone: ZoneId, size: readonly [number,number], position: Vec3) => {
     const display = createProgrammeScreen(r,parent,zone,size,position);screens.push(display);return display
@@ -32,7 +32,7 @@ export function createGarage(r: Resources) {
   r.box(garage, [17, .22, 19], [0, 4.65, 2.4], black)
   for (const side of [-1, 1]) {
     r.box(garage, [.2, 4.6, 19], [side * 8.4, 2.3, 2.4], panel)
-    r.box(garage, [.04, .22, 14.8], [side * 8.26, .55, .4], red)
+    r.box(garage, [.04, .22, 14.8], [side * 8.26, .55, .4], accent)
     r.box(garage, [.045, .06, 14.8], [side * 8.24, 3.4, .4], metal)
     for (let z = -6; z <= 7; z += 2) {
       r.box(garage, [.15, 4.5, .12], [side * 8.18, 2.25, z], metal)
@@ -148,7 +148,7 @@ export function createGarage(r: Resources) {
     for (let y = 2.15; y < 2.4; y += .06) r.box(profile, [.68, .012, .014], [x, y, .253], metal)
   }
   screen(profile,'driver-profile',[2.8,1.4],[0,1.75,.32])
-  r.box(profile, [3.6, .12, .65], [0, .55, .9], red)
+  r.box(profile, [3.6, .12, .65], [0, .55, .9], accent)
   for (const x of [-1.5, 1.5]) r.box(profile, [.1, .5, .5], [x, .25, .9], metal)
   r.box(profile, [2.5, .08, .2], [0, 3.23, .12], metal)
   for (const x of [-.75, .75]) {
@@ -170,7 +170,7 @@ export function createGarage(r: Resources) {
   // Wall-mounted tool station: no freestanding board across the programme sightline.
   const tools = new Group(); tools.position.set(-8.05, 0, -.65); tools.rotation.y = Math.PI / 2
   const chest = new Group(); chest.position.set(0, 0, .45)
-  r.box(chest, [1.6, .9, .7], [0, .56, 0], red)
+  r.box(chest, [1.6, .9, .7], [0, .56, 0], accent)
   r.box(chest, [1.68, .08, .76], [0, 1.05, 0], metal)
   for (let y = .32; y < 1; y += .14) r.box(chest, [1.42, .035, .04], [0, y, .38], metal)
   for (const x of [-.62, .62]) for (const z of [-.24, .24]) r.rod(chest, [x, .09, z], [x, .22, z], .08, tire)

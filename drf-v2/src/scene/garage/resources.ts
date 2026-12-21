@@ -84,6 +84,8 @@ export type Vec3 = readonly [number, number, number]
       { edge: .25, width: .004, roughness: -.15, macro: .2, color: '#3a3f47' })),
     red: material(objectSpaceFinish(new MeshStandardMaterial({ color: '#7e0d24', metalness: .04, roughness: .52 }),
       { edge: .35, width: .004, roughness: .1, macro: .2, color: '#6d6f73' })),
+    accent: material(objectSpaceFinish(new MeshStandardMaterial({ color: '#117d8c', metalness: .04, roughness: .52 }),
+      { edge: .35, width: .004, roughness: .1, macro: .2, color: '#6d6f73' })),
     white: material(objectSpaceFinish(new MeshStandardMaterial({ color: '#d3dcde', metalness: 0, roughness: .6 }),
       { edge: .3, width: .004, roughness: .1, macro: .3, color: '#8e9494' })),
     // Brushed aluminium: brush rows along the part; the anisotropic highlight is switched on for `balanced` only.
@@ -126,7 +128,7 @@ export type Vec3 = readonly [number, number, number]
       currentLabel=label;currentDetail=detail
       if (!ctx) return
       ctx.fillStyle = '#111820'; ctx.fillRect(0, 0, 1024, 256)
-      ctx.fillStyle = '#a41431'; ctx.fillRect(0, 0, 8, 256)
+      ctx.fillStyle = '#17a7b8'; ctx.fillRect(0, 0, 8, 256)
       ctx.fillStyle = '#a4b5c1'; ctx.font = `500 22px ${bodyFont}`; ctx.fillText(detail.toUpperCase(), 34, 47)
       ctx.fillStyle = '#e9f0f2'
       const title = label.toUpperCase()
@@ -135,7 +137,7 @@ export type Vec3 = readonly [number, number, number]
       for(const block of layout.blocks){ctx.font=`700 ${block.font}px ${block.family}`;block.lines.forEach((line,index)=>ctx.fillText(line,32,(block.lines.length>1?118:143)+index*block.font*1.3))}
       if(!layout.fits){ctx.font=`500 24px ${bodyFont}`;ctx.fillText('DRF · HTML',32,120)}
       ctx.fillStyle = '#293843'; ctx.fillRect(34, 197, 953, 2)
-      ctx.fillStyle = '#bc2946'; ctx.fillRect(34, 197, 100, 2); map.needsUpdate = true
+      ctx.fillStyle = '#17a7b8'; ctx.fillRect(34, 197, 100, 2); map.needsUpdate = true
     }
     setText(text);onFontsReady(()=>setText(currentLabel,currentDetail));return { object, setText }
   }

@@ -19,8 +19,15 @@ export function useReadingFocus({ state, actions }: Pick<PortfolioShellProps, 's
     if (recruiter) actions.setPanelOpen(true)
   }, [actions, recruiter, state.target.projectId, state.target.zoneId])
 
+  const mountedRef = useRef(false)
+
   useEffect(() => {
     if (recruiter) return
+    if (!mountedRef.current) {
+      mountedRef.current = true
+      if (state.panelOpen) headingRef.current?.focus({ preventScroll: true })
+      return
+    }
     if (state.panelOpen) headingRef.current?.focus({ preventScroll: true })
     else if (document.activeElement === document.body || document.activeElement?.closest('.drf-hud-nav')) {
       document.querySelector<HTMLElement>('.drf-hud-nav [aria-current]')?.focus({ preventScroll: true })

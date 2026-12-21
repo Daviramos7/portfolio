@@ -15,6 +15,7 @@
 .drf-ui[data-view-mode=recruiter] .drf-intro h1 { font-size: var(--drf-type-display); max-width: 18ch; line-height: .98; }
 .drf-ui .drf-workstation h2 { font-size: var(--drf-type-panel-title); }
 .drf-ui .drf-workstation-body h3 { font-size: 1.45rem; }
+.drf-ui .drf-workstation-body h3.drf-section-subhead, .drf-ui h3.drf-section-subhead { font-family: var(--drf-font-body); font-size: 1.05rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
 .drf-ui .drf-showcase .drf-program-title { font-size: var(--drf-type-project-title); line-height: 1.15; margin-bottom: 10px; }
 .drf-ui .drf-showcase-copy h2 { font-size: var(--drf-type-project-title); }
 .drf-ui .drf-hud-brand h1 { font-family: var(--drf-font-body); font-weight: 850; font-style: italic; letter-spacing: -.085em; line-height: 1; }
