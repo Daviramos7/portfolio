@@ -7,6 +7,7 @@ import type { Resources, Vec3 } from './resources.ts'
 import { createProgrammeScreen } from './programmeScreen.ts'
 import { createPersonalDetails } from './personalDetails.ts'
 import { createFacade } from './facade.ts'
+import { createGarageShell } from './garageShell.ts'
 import { createEasterEggs } from './easterEggs.ts'
 
 /** M16 4b: how far the two rear consoles (Telemetry, Pit Wall) dropped from the approved 1.0 m desk. */
@@ -43,6 +44,7 @@ export function createGarage(r: Resources) {
   r.rod(garage, [-4.48, 4.2, -6.4], [-4.48, 3.19, -6.2], .04, metal)
   r.box(garage, [17, .18, .5], [0, 4.43, -6.4], metal)
   createFacade(r, garage)
+  createGarageShell(r, garage)
   // Roof trusses and suspended lighting form repeated depth cues.
   for (const z of [-5.5, -2.6, .3, 3.2, 6.1]) {
     r.box(garage, [16.7, .15, .15], [0, 4.32, z], structure)
