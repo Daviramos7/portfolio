@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronUp, Crosshair, Download, Globe, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronUp, Crosshair, Download, Globe, Rotate3d, SlidersHorizontal, X } from 'lucide-react'
 import type { PortfolioShellProps, Project } from '../contracts/index.ts'
 import { cvUrlFor } from '../content/portfolio.ts'
 import { uiLabels } from './uiLabels.ts'
@@ -11,6 +11,9 @@ import { showcaseEvent } from '../scene/showcase/showcaseCatalog.ts'
 import './showcase.css'
 import { FirstVisitGuide, GuideButton } from './FirstVisitGuide.tsx'
 import { guideEvent } from './firstVisitGuide.ts'
+import { carInspectStateEvent, exitCarInspect, nudgeCarInspect, requestCarInspect } from '../scene/camera/inspect.ts'
+import type { CarInspectStateDetail } from '../scene/camera/inspect.ts'
+import './carInspect.css'
 
 type Props = PortfolioShellProps & {
   program: Project | undefined
@@ -37,6 +40,18 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
   const menuRef = useRef<HTMLDetailsElement>(null)
   const gearRef = useRef<HTMLDetailsElement>(null)
   const touchStart = useRef<number | null>(null)
+  const [carInspecting, setCarInspecting] = useState(false)
+  const [touchDevice, setTouchDevice] = useState(() =>
+    typeof window !== 'undefined' &&
+    (window.matchMedia('(pointer: coarse)').matches ||
+      (window.matchMedia('(hover: none)').matches && navigator.maxTouchPoints > 0)),
+  )
+  const carInspectingRef = useRef(false)
+  const inspectTriggerRef = useRef<HTMLButtonElement>(null)
+  const inspectExitRef = useRef<HTMLButtonElement>(null)
+  const openedByTriggerRef = useRef(false)
+  const historyPushedRef = useRef(false)
+  const ignoringPopRef = useRef(false)
 
   const closePopovers = useCallback((returnMenuFocus = false) => {
     if (gearRef.current?.open) gearRef.current.open = false
@@ -47,7 +62,10 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
   }, [])
 
   useEffect(() => {
-    const onModalOpen = () => closePopovers(false)
+    const onModalOpen = () => {
+      closePopovers(false)
+      if (carInspectingRef.current) exitCarInspect('button')
+    }
     const onOutsidePointer = (event: PointerEvent) => {
       const node = menuRef.current
       if (!node?.open) return
@@ -62,6 +80,117 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
       document.removeEventListener('pointerdown', onOutsidePointer)
     }
   }, [closePopovers])
+
+  useEffect(() => {
+    let popResetTimer: number | null = null
+    const onInspectState = (event: Event) => {
+      const detail = (event as CustomEvent<CarInspectStateDetail>).detail
+      if (!detail) return
+      const wasActive = carInspectingRef.current
+      carInspectingRef.current = detail.active
+      setCarInspecting(detail.active)
+      if (detail.active && !wasActive) {
+        closePopovers(false)
+        openedByTriggerRef.current = detail.source === 'button' || detail.source === 'keyboard'
+        if (!historyPushedRef.current) {
+          try {
+            const nextState = typeof window.history.state === 'object' && window.history.state !== null
+              ? { ...window.history.state, drfCarInspect: true }
+              : { drfCarInspect: true }
+            window.history.pushState(nextState, '', window.location.href)
+            historyPushedRef.current = true
+          } catch { /* History push is optional in restricted environments. */ }
+        }
+      } else if (!detail.active && wasActive) {
+        if (historyPushedRef.current) {
+          historyPushedRef.current = false
+          const stateObj = window.history.state as { drfCarInspect?: boolean } | null
+          if (stateObj?.drfCarInspect) {
+            ignoringPopRef.current = true
+            window.history.back()
+            popResetTimer = window.setTimeout(() => { ignoringPopRef.current = false }, 250)
+          }
+        }
+      }
+    }
+    const onPopState = () => {
+      if (ignoringPopRef.current) { ignoringPopRef.current = false; return }
+      if (carInspectingRef.current) {
+        historyPushedRef.current = false
+        exitCarInspect('popstate')
+      }
+    }
+    window.addEventListener(carInspectStateEvent, onInspectState)
+    window.addEventListener('popstate', onPopState)
+    return () => {
+      if (popResetTimer !== null) window.clearTimeout(popResetTimer)
+      window.removeEventListener(carInspectStateEvent, onInspectState)
+      window.removeEventListener('popstate', onPopState)
+    }
+  }, [closePopovers])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const coarse = window.matchMedia('(pointer: coarse)')
+    const hoverNone = window.matchMedia('(hover: none)')
+    const syncTouch = () => setTouchDevice(coarse.matches || (hoverNone.matches && navigator.maxTouchPoints > 0))
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') setTouchDevice(true)
+      else if (event.pointerType === 'mouse' && !coarse.matches) setTouchDevice(false)
+    }
+    syncTouch()
+    coarse.addEventListener('change', syncTouch)
+    hoverNone.addEventListener('change', syncTouch)
+    window.addEventListener('pointerdown', onPointerDown, { passive: true })
+    return () => {
+      coarse.removeEventListener('change', syncTouch)
+      hoverNone.removeEventListener('change', syncTouch)
+      window.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [carInspecting])
+
+  const prevInspectingRef = useRef(false)
+  useEffect(() => {
+    const wasInspecting = prevInspectingRef.current
+    prevInspectingRef.current = carInspecting
+    if (carInspecting && !wasInspecting) {
+      inspectExitRef.current?.focus({ preventScroll: true })
+    } else if (!carInspecting && wasInspecting) {
+      if (document.querySelector('[role="dialog"]')) return
+      const returnToTrigger = openedByTriggerRef.current
+      openedByTriggerRef.current = false
+      if (returnToTrigger) {
+        const trigger = inspectTriggerRef.current ?? document.getElementById('drf-car-inspect-trigger')
+        if (trigger && trigger.isConnected) { trigger.focus({ preventScroll: true }); return }
+      }
+      const canvas = document.querySelector<HTMLCanvasElement>('.drf-scene__canvas')
+      if (canvas) { canvas.tabIndex = -1; canvas.focus({ preventScroll: true }) }
+    }
+  }, [carInspecting])
+
+  useEffect(() => {
+    if (!carInspecting) return
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      if (document.querySelector('[role="dialog"]')) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        exitCarInspect('escape')
+        return
+      }
+      const targetEl = event.target as HTMLElement | null
+      if (targetEl && (targetEl.tagName === 'INPUT' || targetEl.tagName === 'SELECT' || targetEl.tagName === 'TEXTAREA')) return
+      if (event.key === 'ArrowLeft') { event.preventDefault(); nudgeCarInspect(-0.22, 0) }
+      else if (event.key === 'ArrowRight') { event.preventDefault(); nudgeCarInspect(0.22, 0) }
+      else if (event.key === 'ArrowUp') { event.preventDefault(); nudgeCarInspect(0, -0.12) }
+      else if (event.key === 'ArrowDown') { event.preventDefault(); nudgeCarInspect(0, 0.12) }
+      else if (event.key === '+' || event.key === '=') { event.preventDefault(); nudgeCarInspect(0, 0, 0.9) }
+      else if (event.key === '-' || event.key === '_') { event.preventDefault(); nudgeCarInspect(0, 0, 1.12) }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [carInspecting])
 
   const collapseSheet = () => { setSheetOpen(false); toggleRef.current?.focus({ preventScroll: true }) }
   const onSheetKey = (event: KeyboardEvent<HTMLElement>) => {
@@ -104,7 +233,7 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
   return <>
     <ShowcaseOverlay state={state} />
     <FirstVisitGuide state={state} paused={entryOpen} />
-    <header className="drf-hud-header">
+    <header className="drf-hud-header" hidden={carInspecting}>
       <div className="drf-hud-brand">
         <h1 className="drf-hud-mark">DRF</h1>
       </div>
@@ -134,7 +263,7 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
       </div>}
     </header>
 
-    <nav className="drf-zone-nav drf-hud-nav" aria-label={t.navigation}>
+    <nav className="drf-zone-nav drf-hud-nav" aria-label={t.navigation} hidden={carInspecting}>
       {content.zones.map((item, index) => <button type="button" key={item.id} aria-label={item.label[state.locale]} aria-current={item.id === state.target.zoneId ? 'location' : undefined} onClick={() => { closePopovers(false); actions.navigate({ zoneId: item.id, projectId: null }) }}>
         <span className="drf-nav-index" aria-hidden="true">0{index + 1}</span>
         <span className="drf-nav-label">{item.label[state.locale]}</span>
@@ -142,9 +271,48 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
       </button>)}
     </nav>
 
-    <div className="drf-zone-coordinate" aria-hidden="true"><span>DRF–01</span><span>{t.zonePosition} 0{zoneIndex + 1} / 05</span></div>
+    <div className="drf-zone-coordinate" aria-hidden="true" hidden={carInspecting}><span>DRF–01</span><span>{t.zonePosition} 0{zoneIndex + 1} / 05</span></div>
 
-    <section id="drf-showcase" className="drf-showcase" aria-label={zone?.label[state.locale]} data-compact={compact || undefined} data-sheet={sheet} onKeyDown={onSheetKey} onTouchStart={sheet ? onSheetTouchStart : undefined} onTouchEnd={sheet ? onSheetTouchEnd : undefined}>
+    {inGarage && !carInspecting && !state.panelOpen && state.renderStatus === 'ready' && (
+      <button
+        ref={inspectTriggerRef}
+        id="drf-car-inspect-trigger"
+        type="button"
+        className="drf-car-inspect-trigger"
+        data-hidden-mobile={sheet === 'open' ? 'true' : undefined}
+        onClick={() => {
+          closePopovers(false)
+          requestCarInspect('button')
+        }}
+      >
+        <Rotate3d size={16} aria-hidden="true" />
+        <span>{t.carInspect}</span>
+      </button>
+    )}
+
+    {carInspecting && (
+      <div className="drf-car-inspect-hud" role="region" aria-label={t.carInspectRegion}>
+        <div className="drf-car-inspect-top">
+          <button
+            ref={inspectExitRef}
+            id="drf-car-inspect-exit"
+            type="button"
+            className="drf-car-inspect-exit"
+            aria-describedby="drf-car-inspect-hint"
+            onClick={() => exitCarInspect('button')}
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>{t.carInspectExit}</span>
+          </button>
+          <span className="drf-car-inspect-badge" aria-hidden="true">DRF–01</span>
+        </div>
+        <p id="drf-car-inspect-hint" className="drf-car-inspect-hint" role="status" aria-live="polite">
+          {touchDevice ? t.carInspectHintTouch : t.carInspectHint}
+        </p>
+      </div>
+    )}
+
+    <section id="drf-showcase" className="drf-showcase" aria-label={zone?.label[state.locale]} data-compact={compact || undefined} data-sheet={sheet} hidden={carInspecting} onKeyDown={onSheetKey} onTouchStart={sheet ? onSheetTouchStart : undefined} onTouchEnd={sheet ? onSheetTouchEnd : undefined}>
       <div className="drf-showcase-toolbar">
         {sheet ? <button ref={toggleRef} type="button" className="drf-showcase-toggle" aria-expanded={sheetOpen} aria-controls="drf-showcase" aria-label={`${sheetOpen ? t.hidePrograms : t.showPrograms}: ${programCount}, ${program?.title[state.locale] ?? ''}`} onClick={() => { closePopovers(false); setSheetOpen(open => !open) }}>
           <span className="drf-showcase-toggle-head"><span className="drf-code">{t.programs}</span><span className="drf-program-count">{programCount}</span>{sheetOpen ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />}</span>
@@ -199,7 +367,7 @@ export function ImmersiveHud({ content, state, actions, program, onChoose, onIns
       )}
     </section>
 
-    <footer className="drf-hud-status">
+    <footer className="drf-hud-status" hidden={carInspecting}>
       <p className="drf-scene-status" role="status"><span className="drf-status-indicator" data-ready={state.renderStatus === 'ready'} aria-hidden="true" />{sceneLabel}</p>
       <span className="drf-hud-credit"><span className="drf-hud-credit-prefix">{t.by} </span>{content.profile.name}</span>
     </footer>

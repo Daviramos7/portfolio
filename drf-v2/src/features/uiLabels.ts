@@ -62,6 +62,11 @@ const labels = {
     stackData: 'Dados', stackBackend: 'Backend', stackFrontend: 'Frontend', stackTools: 'Ferramentas',
     demoShort: 'Demo', viewDecisionsLimits: 'Ver decisões e limites',
     techSensors: 'Sensores',
+    carInspect: 'Inspecionar DRF-01',
+    carInspectExit: 'Voltar à garagem',
+    carInspectHint: 'Arraste para girar · role para aproximar',
+    carInspectHintTouch: 'Arraste para girar · pinça para aproximar',
+    carInspectRegion: 'Inspeção do DRF-01',
   },
   en: {
     caseOverview: 'Case', caseEngineering: 'Engineering', caseEvidence: 'Evidence', caseNavigation: 'Case sections',
@@ -124,6 +129,11 @@ const labels = {
     stackData: 'Data', stackBackend: 'Backend', stackFrontend: 'Frontend', stackTools: 'Tools',
     demoShort: 'Demo', viewDecisionsLimits: 'View decisions and limits',
     techSensors: 'Sensors',
+    carInspect: 'Inspect DRF-01',
+    carInspectExit: 'Back to garage',
+    carInspectHint: 'Drag to rotate · scroll to zoom',
+    carInspectHintTouch: 'Drag to rotate · pinch to zoom',
+    carInspectRegion: 'DRF-01 inspection',
   },
 } as const
 

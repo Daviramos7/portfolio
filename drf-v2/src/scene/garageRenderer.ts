@@ -4,6 +4,8 @@ import type { ExperienceState, SceneEvent, SceneProps, SceneHandle, ZoneId } fro
 import { createResources } from './garage/resources.ts'
 import { createGarage } from './garage/Garage.ts'
 import { buildCameraPath, cameraEase, framings, hotspotVolumes, mobileFramings, programmeFramings, roomElevation } from './camera/framing.ts'
+import { carInspectCommandEvent, createCarInspectController, inspectLimits, notifyCarInspectState } from './camera/inspect.ts'
+import type { CarInspectCommand, InspectCarBounds, InspectSource, InspectViewport, Vec3 } from './camera/inspect.ts'
 import { createTrackOpening } from './trackside/TrackOpening.ts'
 import { createPassScheduler, canSchedulePass } from './trackside/scheduler.ts'
 import type { TracksideConfig } from './trackside/scheduler.ts'
@@ -100,6 +102,146 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
   const raycaster = new Raycaster(), pointer = new Vector2()
   const pickVolumes: Mesh[] = []
   const availableZones = new Set<ZoneId>()
+  const carInspect = createCarInspectController()
+  const inspectPointers = new Map<number, { x: number; y: number }>()
+  let inspectPinchDistance = 0
+  const inspectSpread = () => { const [a, b] = [...inspectPointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y) }
+  const carBox = new Box3(), carHit = new Vector3(), carCorner = new Vector3()
+
+  function readCarRoomBounds(): InspectCarBounds | undefined {
+    const carRoot = garage?.garage.getObjectByName('DRF-01-assembly')
+    if (!carRoot) return undefined
+    carBox.makeEmpty()
+    carRoot.updateMatrixWorld(true)
+    carRoot.traverse(object => {
+      if (object instanceof Mesh && object.visible) carBox.expandByObject(object)
+    })
+    if (carBox.isEmpty()) return undefined
+    return {
+      min: [carBox.min.x, carBox.min.y - roomElevation, carBox.min.z],
+      max: [carBox.max.x, carBox.max.y - roomElevation, carBox.max.z],
+    }
+  }
+  function currentInspectViewport(): InspectViewport {
+    return { aspect: camera.aspect, fovDeg: camera.fov, carBounds: readCarRoomBounds() }
+  }
+
+  function framingFor(zoneId: ZoneId, projectId: string | null, mobile: boolean) {
+    return zoneId === 'garage' && projectId !== null
+      ? programmeFramings[mobile ? 'mobile' : 'desktop']
+      : (mobile ? mobileFramings : framings)[zoneId]
+  }
+  function cancelInspectAndNotify() {
+    const wasInspecting = carInspect.isInspecting
+    if (!carInspect.isEngaged) return
+    carInspect.cancel()
+    inspectPointers.clear()
+    inspectPinchDistance = 0
+    canvas.style.touchAction = ''
+    canvas.style.cursor = ''
+    canvas.dataset.sceneInspectPhase = 'idle'
+    if (wasInspecting) notifyCarInspectState({ active: false, phase: 'idle' })
+  }
+  function enterCarInspect(source: InspectSource) {
+    if (!active() || !ready || !state || state.panelOpen || carInspect.isInspecting) return
+    const currentPos: Vec3 = [camera.position.x, camera.position.y, camera.position.z]
+    const currentLookAt: Vec3 = [lookAt.x, lookAt.y, lookAt.z]
+    const savedReturn = {
+      position: (transition ? [destination.x, destination.y, destination.z] : currentPos) as Vec3,
+      lookAt: (transition ? [target.x, target.y, target.z] : currentLookAt) as Vec3,
+      zoneId: state.target.zoneId,
+      projectId: state.target.projectId,
+      mobileFrame,
+    }
+    transition = null
+    const entered = carInspect.enter(currentPos, currentLookAt, savedReturn, currentInspectViewport(), state.reducedMotion)
+    camera.position.set(...entered.position)
+    lookAt.set(...entered.lookAt)
+    canvas.style.touchAction = 'none'
+    canvas.style.cursor = 'grab'
+    canvas.dataset.sceneInspectPhase = entered.phase
+    notifyCarInspectState({ active: true, phase: entered.phase, source })
+    invalidated = true
+    requestFrame()
+  }
+  function exitCarInspectNow(source: InspectSource) {
+    if (!state || !carInspect.isInspecting) return
+    inspectPointers.clear()
+    inspectPinchDistance = 0
+    canvas.style.touchAction = ''
+    canvas.style.cursor = ''
+    const saved = carInspect.returnPose
+    const overrideReturn = saved && saved.mobileFrame !== mobileFrame
+      ? framingFor(saved.zoneId, saved.projectId, mobileFrame)
+      : undefined
+    const exited = carInspect.exit(
+      [camera.position.x, camera.position.y, camera.position.z],
+      [lookAt.x, lookAt.y, lookAt.z],
+      state.reducedMotion,
+      overrideReturn,
+    )
+    if (!exited) return
+    camera.position.set(...exited.position)
+    lookAt.set(...exited.lookAt)
+    canvas.dataset.sceneInspectPhase = exited.phase
+    notifyCarInspectState({ active: false, phase: exited.phase, source })
+    invalidated = true
+    requestFrame()
+  }
+  function onInspectCommand(event: Event) {
+    const detail = (event as CustomEvent<CarInspectCommand>).detail
+    if (!detail) return
+    if (detail.action === 'enter') enterCarInspect(detail.source ?? 'button')
+    else if (detail.action === 'exit') exitCarInspectNow(detail.source ?? 'button')
+    else if (detail.action === 'nudge' && carInspect.isInspecting && state) {
+      if (detail.dAzimuth || detail.dPolar) carInspect.orbit(detail.dAzimuth ?? 0, detail.dPolar ?? 0, state.reducedMotion)
+      if (detail.zoomFactor && detail.zoomFactor !== 1) carInspect.zoom(detail.zoomFactor, state.reducedMotion)
+      invalidated = true
+      requestFrame()
+    }
+  }
+  function inspectPointerDown(event: PointerEvent) {
+    if (!carInspect.isInspecting || !active()) return
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    canvas.setPointerCapture?.(event.pointerId)
+    inspectPointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    if (inspectPointers.size === 2) inspectPinchDistance = inspectSpread()
+    canvas.style.cursor = 'grabbing'
+  }
+  function inspectPointerMove(event: PointerEvent) {
+    if (!carInspect.isInspecting || !active()) return
+    const previous = inspectPointers.get(event.pointerId)
+    if (!previous) return
+    const next = { x: event.clientX, y: event.clientY }
+    inspectPointers.set(event.pointerId, next)
+    if (inspectPointers.size === 2) {
+      const now = inspectSpread()
+      if (inspectPinchDistance > 0 && now > 0) carInspect.zoom(inspectPinchDistance / now, Boolean(state?.reducedMotion))
+      inspectPinchDistance = now
+    } else {
+      const dx = next.x - previous.x, dy = next.y - previous.y
+      carInspect.orbit(-dx * inspectLimits.rotateSpeed, -dy * inspectLimits.rotateSpeed, Boolean(state?.reducedMotion))
+    }
+    invalidated = true
+    requestFrame()
+  }
+  function inspectPointerUp(event: PointerEvent) {
+    if (!inspectPointers.has(event.pointerId)) return
+    inspectPointers.delete(event.pointerId)
+    inspectPinchDistance = inspectPointers.size === 2 ? inspectSpread() : 0
+    if (carInspect.isInspecting) canvas.style.cursor = inspectPointers.size > 0 ? 'grabbing' : 'grab'
+  }
+  function inspectWheel(event: WheelEvent) {
+    if (!carInspect.isInspecting || !active()) return
+    event.preventDefault()
+    const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1
+    carInspect.zoom(Math.exp(event.deltaY * scale * 0.001), Boolean(state?.reducedMotion))
+    invalidated = true
+    requestFrame()
+  }
+  function inspectTouchMove(event: TouchEvent) {
+    if (carInspect.isInspecting) event.preventDefault()
+  }
 
   function cancelFrame() {
     if (frameId !== null) cancelAnimationFrame(frameId)
@@ -112,10 +254,19 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
     transition = null
     lastTimestamp = null; loopRenderedAt = null
     resizeObserver?.disconnect()
+    cancelInspectAndNotify()
+    window.removeEventListener(carInspectCommandEvent, onInspectCommand)
     canvas.removeEventListener('webglcontextlost', contextLost)
     canvas.removeEventListener('click', selectHotspot)
     canvas.removeEventListener('pointermove', hoverHotspot)
     canvas.removeEventListener('pointerleave', clearHover)
+    canvas.removeEventListener('pointerdown', inspectPointerDown)
+    canvas.removeEventListener('pointermove', inspectPointerMove)
+    canvas.removeEventListener('pointerup', inspectPointerUp)
+    canvas.removeEventListener('pointercancel', inspectPointerUp)
+    canvas.removeEventListener('wheel', inspectWheel)
+    canvas.removeEventListener('touchmove', inspectTouchMove)
+    canvas.style.touchAction = ''
     canvas.style.cursor = ''
     if (import.meta.env.DEV) delete (canvas as HTMLCanvasElement & { drfDebugTrackside?: unknown }).drfDebugTrackside
     scheduler.reset(); pass?.dispose(); garage?.disposeProps(); audio.dispose()
@@ -169,14 +320,35 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
     }
     return best
   }
+  function pickCar(event: MouseEvent): boolean {
+    if (!active() || !ready || state?.panelOpen || !garage || carInspect.isEngaged) return false
+    const carRoot = garage.garage.getObjectByName('DRF-01-assembly')
+    if (!carRoot) return false
+    const bounds = canvas.getBoundingClientRect()
+    if (!bounds.width || !bounds.height) return false
+    pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2)
+    raycaster.setFromCamera(pointer, camera)
+    carBox.makeEmpty()
+    carRoot.updateMatrixWorld(true)
+    carRoot.traverse(object => {
+      if (object instanceof Mesh && object.visible) carBox.expandByObject(object)
+    })
+    if (carBox.isEmpty() || !raycaster.ray.intersectBox(carBox, carHit)) return false
+    return carHit.distanceTo(raycaster.ray.origin) < 16
+  }
   function selectHotspot(event: MouseEvent) {
+    if (carInspect.isEngaged) return
     const egg = pickEgg(event)
     if (egg) { openShowcase(egg); return }
+    if (pickCar(event)) { enterCarInspect('canvas'); return }
     const zoneId = pick(event)
     if (zoneId && availableZones.has(zoneId)) onEvent({ type: 'SELECT_TARGET', target: { zoneId, projectId: null } })
   }
-  function hoverHotspot(event: PointerEvent) { canvas.style.cursor = pickEgg(event) || pick(event) ? 'pointer' : '' }
-  function clearHover() { canvas.style.cursor = '' }
+  function hoverHotspot(event: PointerEvent) {
+    if (carInspect.isInspecting) { canvas.style.cursor = inspectPointers.size > 0 ? 'grabbing' : 'grab'; return }
+    canvas.style.cursor = pickEgg(event) || pickCar(event) || pick(event) ? 'pointer' : ''
+  }
+  function clearHover() { if (!carInspect.isInspecting) canvas.style.cursor = '' }
 
   function resize() {
     if (!renderer || !state || !active()) return
@@ -195,8 +367,9 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
     garage?.setMobile(nextMobile)
     if (nextMobile !== mobileFrame) {
       mobileFrame = nextMobile
-      moveCamera(!ready || state.reducedMotion)
+      if (!carInspect.isEngaged) moveCamera(!ready || state.reducedMotion)
     }
+    if (carInspect.isEngaged) carInspect.setViewport(currentInspectViewport(), Boolean(state.reducedMotion))
     camera.updateProjectionMatrix()
     canvas.dataset.sceneDpr = String(dpr)
     canvas.dataset.sceneDprState = dprGovernor.state
@@ -210,6 +383,13 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
       const delta = lastTimestamp === null ? 0 : Math.max(0, Math.min(100, nowMs - lastTimestamp))
       lastTimestamp = nowMs
       trackTimeMs += delta
+      const inspectStep = carInspect.tick(delta, state.reducedMotion)
+      if (inspectStep) {
+        camera.position.set(...inspectStep.position)
+        lookAt.set(...inspectStep.lookAt)
+      }
+      const inspectAnimating = Boolean(inspectStep?.animating)
+      const inspectTraveling = carInspect.phase === 'entering' || carInspect.phase === 'exiting'
       const current = transition
       if (current && current.sequence === state.navigationSeq) {
         current.elapsedMs += delta
@@ -219,8 +399,8 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
         lookAt.lerpVectors(current.fromLookAt, current.toLookAt, eased)
         if (progress >= 1) transition = null
       }
-      const eligible = canSchedulePass(state, ready && !transition && settledSequence === state.navigationSeq)
-      const snapshot = scheduler.tick(trackTimeMs, state, ready && !transition && settledSequence === state.navigationSeq)
+      const eligible = canSchedulePass(state, ready && !transition && !inspectTraveling && settledSequence === state.navigationSeq)
+      const snapshot = scheduler.tick(trackTimeMs, state, ready && !transition && !inspectTraveling && settledSequence === state.navigationSeq)
       pass?.update(snapshot.event, snapshot.progress, snapshot.visual)
       camera.getWorldDirection(audioForward)
       const audioPosition = snapshot.event ? tracksidePose(snapshot.event, snapshot.progress).position : [0, 0, 0]
@@ -242,9 +422,9 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
       if (garage) canvas.dataset.sceneEasterEggs = Object.values(garage.easterEggStatus).filter(status => status === 'loaded').length.toString()
       const animate = ambientActive()
       if (animate) { ambientTimeMs += delta; garage?.updateAmbient(ambientTimeMs, camera) }
-      if (!invalidated && ready && !current && !animate && eligible && state.reducedMotion) { loopRenderedAt = null; requestFrame(); return }
+      if (!invalidated && ready && !current && !inspectAnimating && !animate && eligible && state.reducedMotion) { loopRenderedAt = null; requestFrame(); return }
       // Idle ambience is capped at 30 rendered fps; camera travel retains native pacing.
-      const cadence: FrameCadence = !current && ready && (animate || eligible) ? 'capped' : 'native'
+      const cadence: FrameCadence = !current && !inspectAnimating && ready && (animate || eligible) ? 'capped' : 'native'
       if (cadence === 'capped' && nowMs - lastRenderedAt < cappedFrameMs) { requestFrame(); return }
       // Only rendered frames of one continuous loop measure pacing; a restarted loop has no interval yet.
       if (loopRenderedAt !== null && dprGovernor.sample(nowMs - loopRenderedAt, cadence)) resize()
@@ -268,6 +448,38 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
       if (import.meta.env.DEV) { const gpu = renderer.properties; canvas.dataset.sceneTextureBytes = String(estimateTextureBytes(scene, map => gpu.has(map) && Boolean((gpu.get(map) as { __webglTexture?: unknown }).__webglTexture)).bytes) }
       canvas.dataset.sceneCameraQuaternion = camera.quaternion.toArray().map(n => n.toFixed(5)).join(',')
       canvas.dataset.sceneCameraPosition = camera.position.toArray().map(n => n.toFixed(4)).join(',')
+      canvas.dataset.sceneCameraTarget = lookAt.toArray().map(n => n.toFixed(4)).join(',')
+      canvas.dataset.sceneInspectPhase = carInspect.phase
+      if (carInspect.isInspecting) {
+        const { azimuth, polar, distance } = carInspect.angles
+        const { minDistance, maxDistance } = carInspect.bounds
+        canvas.dataset.sceneInspectAzimuth = azimuth.toFixed(4)
+        canvas.dataset.sceneInspectPolar = polar.toFixed(4)
+        canvas.dataset.sceneInspectDistance = distance.toFixed(4)
+        canvas.dataset.sceneInspectMinDistance = minDistance.toFixed(4)
+        canvas.dataset.sceneInspectMaxDistance = maxDistance.toFixed(4)
+        const bounds = readCarRoomBounds()
+        if (bounds) {
+          const corners: [number, number, number][] = []
+          for (const x of [bounds.min[0], bounds.max[0]])
+            for (const y of [bounds.min[1], bounds.max[1]])
+              for (const z of [bounds.min[2], bounds.max[2]]) {
+                carCorner.set(x, y, z)
+                room.localToWorld(carCorner).project(camera)
+                corners.push([Number(carCorner.x.toFixed(4)), Number(carCorner.y.toFixed(4)), Number(carCorner.z.toFixed(4))])
+              }
+          canvas.dataset.sceneInspectCarNdc = JSON.stringify(corners)
+        } else {
+          delete canvas.dataset.sceneInspectCarNdc
+        }
+      } else {
+        delete canvas.dataset.sceneInspectAzimuth
+        delete canvas.dataset.sceneInspectPolar
+        delete canvas.dataset.sceneInspectDistance
+        delete canvas.dataset.sceneInspectMinDistance
+        delete canvas.dataset.sceneInspectMaxDistance
+        delete canvas.dataset.sceneInspectCarNdc
+      }
       canvas.dataset.sceneAmbient = animate ? 'running' : 'paused'
       canvas.dataset.sceneAmbientMs = String(Math.round(ambientTimeMs))
       // Local scene-owned anchors only: never scroll, focus or move the UI's panels.
@@ -283,7 +495,7 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
         projected.set(...(rec?.position??telemetryAnchor??volume.anchor))
         if(rec)projected.x+=1.15 // beside the authored plaque, not over its lettering
         room.localToWorld(projected).project(camera)
-        const inside = projected.z > -1 && projected.z < 1 && Math.abs(projected.x) < .88 && Math.abs(projected.y) < .76
+        const inside = !carInspect.isEngaged && projected.z > -1 && projected.z < 1 && Math.abs(projected.x) < .88 && Math.abs(projected.y) < .76
         button.style.visibility = inside ? '' : 'hidden'
         button.style.left = ((projected.x + 1) * 50) + '%'
         button.style.top = ((1 - projected.y) * 50) + '%'
@@ -316,7 +528,7 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
         canvas.dataset.sceneCameraSeq = String(settledSequence)
         onEvent({ type: 'CAMERA_SETTLED', navigationSeq: settledSequence })
       }
-      if (transition || animate || eligible) requestFrame()
+      if (transition || inspectAnimating || animate || eligible) requestFrame()
       else { lastTimestamp = null; loopRenderedAt = null; dprGovernor.interrupt() }
     } catch { fail('error') }
   }
@@ -360,10 +572,17 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
       fail('unavailable')
       return { update: () => {}, dispose, requestAudioFromGesture, muteAudio, setAudioVolume }
     }
+    window.addEventListener(carInspectCommandEvent, onInspectCommand)
     canvas.addEventListener('webglcontextlost', contextLost)
     canvas.addEventListener('click', selectHotspot)
     canvas.addEventListener('pointermove', hoverHotspot)
     canvas.addEventListener('pointerleave', clearHover)
+    canvas.addEventListener('pointerdown', inspectPointerDown)
+    canvas.addEventListener('pointermove', inspectPointerMove)
+    canvas.addEventListener('pointerup', inspectPointerUp)
+    canvas.addEventListener('pointercancel', inspectPointerUp)
+    canvas.addEventListener('wheel', inspectWheel, { passive: false })
+    canvas.addEventListener('touchmove', inspectTouchMove, { passive: false })
     renderer = new WebGLRenderer({ canvas, context, antialias: msaa, alpha: false })
     canvas.dataset.sceneMsaa = String(context.getContextAttributes()?.antialias ?? false)
     renderer.toneMapping = ACESFilmicToneMapping
@@ -485,6 +704,7 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
       if (previous && previous.reducedMotion !== state.reducedMotion) { scheduler.reset(); pass?.restore() }
       const sequenceChanged = latestSequence !== state.navigationSeq
       const instant = !previous || state.reducedMotion
+      if (sequenceChanged || state.panelOpen) cancelInspectAndNotify()
       if (sequenceChanged || (instant && transition)) {
         latestSequence = state.navigationSeq
         scheduler.reset(); pass?.restore()
