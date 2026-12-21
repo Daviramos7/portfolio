@@ -1,7 +1,7 @@
 import { CanvasTexture, CatmullRomCurve3, CylinderGeometry, Group, MeshBasicMaterial, MeshPhysicalMaterial, PlaneGeometry, RingGeometry, TorusGeometry, TubeGeometry, Vector3 } from 'three'
 import type { Camera } from 'three'
 import type { Locale, Quality, QualityLevel, SceneProps, ZoneId } from '../../contracts/index.ts'
-import { createDRF01 } from '../car/DRF01.ts'
+import { createDRF01Assembly } from '../car/DRF01Model.ts'
 import { applyTyreDetail } from '../car/wheels.ts'
 import type { Resources, Vec3 } from './resources.ts'
 import { createProgrammeScreen } from './programmeScreen.ts'
@@ -64,7 +64,8 @@ export function createGarage(r: Resources) {
   for (const z of [-3.8, 4.1]) r.box(garage, [5.3, .008, .065], [0, .006, z], red)
   r.box(garage, [15, .04, .35], [0, -.01, -5.85], black)
   for (let x = -7; x <= 7; x += .18) r.box(garage, [.05, .02, .3], [x, .02, -5.85], metal)
-  garage.add(createDRF01(r))
+  const car = createDRF01Assembly(r)
+  garage.add(car.root)
   // M16 4a show-car plinth: an elliptical floor ring and light line around DRF-01. The car is not raised, so the
   // approved hero framing stays identical; the slow turn is 4b.
   for (const [inner, outer, mat, y, name] of [[3.15, 3.55, carbon, .004, 'show-car-plinth'], [3.55, 3.6, light, .005, 'show-car-plinth-light']] as const) {
@@ -252,12 +253,14 @@ export function createGarage(r: Resources) {
     // Called after the first frame: tyre surfaces, easter eggs and prop files never weigh on start-up.
     loadProps:()=>{
       applyTyreDetail(r,garage)
-      const loading=Promise.all([personal.loadModels(),eggs.load()]).then(()=>undefined)
+      car.keepFallbackDynamic()
+      const loading=Promise.all([car.load(),personal.loadModels(),eggs.load()]).then(()=>undefined)
       // Second pass of the static batcher: only the late, non-dynamic pieces (tyres, sidewalls, paper, scarf,
       // stand) are still loose meshes; full-tier groups and model groups are dynamic and stay out.
       r.batch(garage);return loading},
-    disposeProps:()=>{personal.disposeModels();eggs.dispose()}, easterEggRoot: eggs.root, get handgripStatus(){return personal.handgripStatus},
-    setQuality:(quality: Quality, level?: QualityLevel)=>eggs.setQuality(quality, level), setZone:(zone: ZoneId)=>eggs.setZone(zone), setMobile:(mobile: boolean)=>eggs.setMobile(mobile), get easterEggStatus(){return eggs.status},
+    disposeProps:()=>{car.dispose();personal.disposeModels();eggs.dispose()}, easterEggRoot: eggs.root, get handgripStatus(){return personal.handgripStatus},
+    get carStatus(){return car.status}, get carVariant(){return car.variant},
+    setQuality:(quality: Quality, level?: QualityLevel)=>Promise.all([car.setQuality(quality, level), eggs.setQuality(quality, level)]).then(()=>undefined), setZone:(zone: ZoneId)=>eggs.setZone(zone), setMobile:(mobile: boolean)=>eggs.setMobile(mobile), get easterEggStatus(){return eggs.status},
     setScreenScale:(scale:number)=>screens.forEach(display=>display.setScale(scale)),
     get screenResolution(){return screens[0]?.resolution ?? [0,0]},
     get screenLayouts(){return screens.map(screen=>({zone:screen.object.name.replace('programme-screen-',''),...screen.object.userData.textLayout}))},

@@ -264,3 +264,67 @@ TripoSG, foi reprovada pelo Davi e não entrou). Corpo, rosto, olhos, cores e ca
 Triângulos 14056 (teto 15000), 0.12186 × 0.10581 × 0.18 m (Blender XYZ). Por cor: cabelo/barba/bigode 8224, pele 1680,
 luvas 1168, macacão 1140, capacete 713, orelha/nariz 616, base 188, faixa vermelha 168, viseira 53, faixa branca 40,
 olho 36, brilho 16, boca 14. Comandos iguais aos da 22b, trocando `figure-v3` por `figure-v5`. Licença: obra própria.
+
+## DRF-01 padrão 2026 — `public\models\car\drf01-*.glb` (M16 Fase 5, integração na garagem, 20/12/2026)
+
+Origem: **modelado por script** em `drf-v2\tools\blender\drf01_etapa2.py` (Blender 5.2.0 LTS, build `fbe6228777e7`,
+`bpy`/`bmesh`, sem malha de IA nem asset de terceiros). Pintura autoral D4 B "Tricolor de faixa": preto fosco
+(`#191b1f`), carbono (`#24272d`), faixa primária ciano (`#17a7b8`) e secundária branca (`#f1f1ee`), sem escudo nem
+marca real. Atlas de decals (`drf01-decals-1024-r3.png`, 1024×512 RGBA PNG, número `14`, `REC/PE`, `DRF Data`)
+renderizado no próprio script usando a fonte do repositório `public\fonts\drf\barlow-condensed-latin-700.woff2`
+(Barlow Condensed Bold, SIL Open Font License 1.1). Licença dos GLB: obra própria gerada por script do repositório.
+
+### Arquivos e hashes (SHA-256)
+
+| Arquivo | Onde fica | Triângulos | Vértices | Bytes | SHA-256 |
+| --- | --- | --- | --- | --- | --- |
+| `drf01-show-r3.glb` | `drf-v2\public\models\car\` (no Git; fonte `C:\Users\davir\drf-ia3d\drf01\fase5\`) | 37.018 | 31.001 | 1.430.524 | `a4bf5a7b1ea1b538bede9af61579b8198869f0b892348935ba64e80a3b7c7243` |
+| `drf01-leve-r2.glb` | `drf-v2\public\models\car\` (no Git; fonte `C:\Users\davir\drf-ia3d\drf01\fase5\`) | 3.748 | 4.425 | 170.580 | `7766a4b7502f96172c455d05be5254b2e3fc3cb390896916a189540c442ddfa3` |
+| `drf01-decals-1024-r3.png` | `C:\Users\davir\drf-ia3d\drf01\fase5\` (embutido no show GLB) | — | — | 171.790 | `b04f816036d03b23a19f1fc582adab6451d33c73a0b339a469a7a841b4d2660c` |
+
+### Medidas, orientação e escala na cena
+
+| Modelo | Eixos / frente | Bounding box X × Y × Z (m) | Centro (m) | `min.y` (m) |
+| --- | --- | --- | --- | --- |
+| Procedural (`createDRF01`) | frente `+Z` | 3,120 × 1,328 × 5,418 | `[0, 0,669, +0,211]` | `+0,005` |
+| GLB bruto (`show-r3` / `leve-r2`, Y-up) | frente `+X` | 5,600 × 0,990 × 1,900 | `[+0,160, 0,495, 0]` | `0,000` |
+| GLB montado v1 (`rotationY = -π/2`, `scale = 1,00`, `z = 0`) | frente `+Z` | 1,900 × 0,990 × 5,600 | `[0, 0,495, +0,160]` | `0,000` |
+| GLB montado v2 (`rotationY = -π/2`, `scale = 1,05`, `z = -0,118`) | frente `+Z` | 1,995 × 1,040 × 5,880 | `[0, 0,520, +0,050]` | `0,000` |
+
+- **Escala escolhida (v2): `1,05` centralizada no plinto (`position = [0, 0, -0,118]`).** O anel interno do
+  `show-car-plinth` (`Garage.ts`) é uma elipse centrada em `z = +0,05` com semi-eixo maior `3,15 m` (`z ∈ [-3,10, +3,20]`,
+  diâmetro interno `6,30 m`) e faixa até `3,55 m` (`outer/inner = 1,127`). Em `1,05` centralizado, a pegada
+  (`5,880 × 1,995 × 1,040 m`, `z ∈ [-2,890, +2,990]`) melhora a presença no celular mantendo **0,210 m** de folga nos dois
+  extremos do eixo maior e mantendo todos os vértices bem dentro da faixa do plinto (`razão elíptica máx. = 1,050`, longe
+  da linha de luz `1,127`), e a `≥ 1,02 m` dos props em volta. Em `1,10` sem recuo (`z ∈ [-2,904, +3,256]`) o bico excede
+  o anel interno e a ponta da asa dianteira atravessa a linha de luz (`1,135 > 1,127`); mesmo centralizado (`z = -0,126`)
+  sobram só `0,070 m` e a asa dianteira ocupa quase toda a faixa (`1,100`). Em `1,15` (`6,440 m > 6,300 m`) não cabe.
+- **Rotação:** `rotation.y = -Math.PI / 2` gira a frente de `+X` para `+Z` (lado esquerdo do piloto em `+X`, visto no
+  3/4 frontal da câmera da garagem). Origem no chão (`min.y = 0`).
+- **Acabamento, vitrine e friso no aro (v2, aplicados no loader `DRF01Model.ts`, sem reexportar GLB):**
+  - **Verniz (`clearcoat`):** `mat_body_matte` (`#22262d`, `roughness 0,36`, `metalness 0,12`, `clearcoat 0,92`,
+    `clearcoatRoughness 0,14`, `envMapIntensity 1,45`) e `mat_carbon` (`#2b2f37`, `clearcoat 0,60`, `clearcoatRoughness 0,20`)
+    convertidos em `MeshPhysicalMaterial` para ler curvas pelo reflexo do ambiente; `mat_rim_metal` (`#5c6472`) e
+    `mat_tyre_rubber` (`#202227`) ganham separação leve. As faixas ciano `#17a7b8` (`mat_livery_stripe_primary`) e branco
+    `#f1f1ee` (`mat_livery_stripe_secondary`) permanecem intactas.
+  - **Luz de vitrine:** `SpotLight` (`drf01-showcase-spot`, `#e4f0fa`, intensidade `36`, `penumbra 0,84`, `castShadow = false`)
+    presa ao grupo do carro apontando de `[1,35, 3,85, 1,45]` para `[0, 0,32, 0,05]`; desligada no perfil manual `light`
+    (`+0 draw calls`, `+0 shadow maps`, `+1 SpotLight` no shader quando ativa).
+  - **Friso no aro:** 4 anéis `TorusGeometry(0,226, 0,0085, 6, 32)` em um único `InstancedMesh` (`drf01-rim-accents`,
+    `#17a7b8`, `castShadow = false`), dentro da largura do pneu (`+1 draw call`, `+1.536 tris` em `show` e `leve`).
+- **Uso na cena:** `src\scene\car\DRF01Model.ts` (`createDRF01Assembly`), integrado em `src\scene\garage\Garage.ts`.
+  Enquanto carrega ou se o arquivo falhar/estourar limites (`maxBytes = 2 MiB`, maior dimensão `5,0–6,2 m`, triângulos
+  `≤ 60.000` no show e `≤ 5.000` no leve), o procedural (`DRF01.ts`) permanece montado sem erro no console. Qualidade
+  `low`/`light` (e celular `auto`) usa `drf01-leve-r2.glb`; `balanced` ou `high`/`max` usa `drf01-show-r3.glb`.
+
+### Medição de peso e compressão (só medição; enviados originais sem decoder novo)
+
+Medido em Node v22.21.0 (5 rodadas, mediana; `GLTFLoader` sem decodificação de PNG no Node; Blender 5.2.0 LTS para
+exportação temporária de teste):
+
+| Variante | Bytes (disco) | Gzip-9 | Decoder extra (já no `three`) | Parse/decode Node (mediana) |
+| --- | --- | --- | --- | --- |
+| `drf01-show-r3.glb` (original, adotado) | 1.430.524 | 702.457 | 0 B | 5,05 ms |
+| `drf01-show-r3` + Meshopt (`EXT_meshopt_compression`) | 768.660 (−46,3%) | 478.930 (−31,8%) | `meshopt_decoder.module.js` (29.256 B) | 6,46 ms (+1,41 ms) |
+| `drf01-show-r3` + Draco (`KHR_draco_mesh_compression`, nv. 6) | 417.948 (−70,8%) | 361.695 (−48,5%) | `draco_decoder.wasm` + wrapper (250.876 B) | 18,34 ms só decode (+6,10 ms init WASM) |
+| `drf01-leve-r2.glb` (original, adotado) | 170.580 | 56.336 | 0 B | 1,09 ms |
