@@ -235,6 +235,6 @@ test('Mobile landscape HUD: no overlap, no clipping, >=44px targets, open and cl
 
     assert.deepEqual(browser.errors, [], 'no console or network errors')
   } finally {
-    browser.close()
+    await browser.close()
   }
 })

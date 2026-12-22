@@ -144,5 +144,5 @@ test('showcase overlay in the browser (1440 / 390 / 320, four quality levels, re
     await b.viewport(1440, 900, false); await b.load('/?lang=pt&mode=immersive#garage', { quality: 'max' })
     await open('figure'); assert.equal(await status(), 'ready')
     assert.deepEqual(b.errors, [], 'no console/network errors')
-  } finally { b.close() }
+  } finally { await b.close() }
 })

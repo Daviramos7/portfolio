@@ -141,5 +141,5 @@ test('browser: Stock links in Recruiter Mode (1440 / 390 / 320) and in the 320 p
       await shot(`immersive-stock-320-${lang}`)
     }
     assert.deepEqual(b.errors, [])
-  } finally { b.close() }
+  } finally { await b.close() }
 })

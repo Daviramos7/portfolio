@@ -1,8 +1,5 @@
 // Fila 25: installed Chrome + native CDP, shared by the showcase test and the thumbnail harness (not a test itself).
-import { spawn } from 'node:child_process'
-import { mkdtemp } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { launchChrome } from './chromeProcess.mjs'
 
 // Fila 26: transport limit for one CDP command, not an assertion. A Runtime.evaluate only answers when the page's main
 // thread is free, and the immersive start-up holds it in one long task (programs compiled by ANGLE/D3D11): measured
@@ -13,20 +10,12 @@ export const cdpCommandTimeoutMs = 20000
 
 // Fila 27: older suites test the room, not the first-visit guide, so it starts as already seen unless { guide: true }.
 export async function openBrowser(base, { guide = false } = {}) {
-  const chromePath = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-  const profile = await mkdtemp(join(tmpdir(), 'drf-showcase-'))
-  const chrome = spawn(chromePath, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
+  const chrome = await launchChrome()
   const pending = new Map(), errors = []
   let nextId = 0, sessionId, socket
-  const close = () => { socket?.close(); chrome.kill() }
+  const close = () => { socket?.close(); return chrome.close() }
   try {
-    const endpoint = await new Promise((done, reject) => {
-      const timeout = setTimeout(() => reject(new Error('Chrome startup timed out')), 10000)
-      let output = ''
-      chrome.on('error', error => { clearTimeout(timeout); reject(error) })
-      chrome.stderr.on('data', data => { output += data; const match = output.match(/DevTools listening on (ws:\/\/[^\s]+)/); if (match) { clearTimeout(timeout); done(match[1]) } })
-    })
-    socket = new WebSocket(endpoint)
+    socket = new WebSocket(chrome.endpoint)
     await new Promise((done, reject) => { socket.addEventListener('open', done, { once: true }); socket.addEventListener('error', reject, { once: true }) })
     socket.addEventListener('message', event => {
       const message = JSON.parse(event.data)
@@ -83,5 +72,5 @@ export async function openBrowser(base, { guide = false } = {}) {
     }
     const screenshot = async clip => (await command('Page.captureScreenshot', { format: 'png', ...(clip ? { clip: { ...clip, scale: 1 } } : {}) })).data
     return { command, evaluate, waitFor, frames, viewport, load, click, key, screenshot, errors, close }
-  } catch (error) { close(); throw error }
+  } catch (error) { await close(); throw error }
 }

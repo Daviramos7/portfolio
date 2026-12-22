@@ -246,6 +246,6 @@ test('M30b: brand, gear panel, language, grouped Collection/?, equal CV/Recruite
 
     assert.deepEqual(browser.errors, [], 'no console or network errors')
   } finally {
-    browser.close()
+    await browser.close()
   }
 })
