@@ -50,7 +50,7 @@ function App() {
           <section className="drf-visual" aria-label={state.locale === 'pt' ? 'Experiência visual' : 'Visual experience'}>
             <SceneBoundary key={sceneAttempt} fallback={null} onError={() => onSceneEvent({ type: 'SCENE_STATUS', status: 'error' })}>
               <Suspense fallback={<SceneLoading onEvent={onSceneEvent} />}>
-                <SceneRoot ref={attachScene} state={state} contentIndex={contentIndex} onEvent={onSceneEvent} />
+                <SceneRoot ref={attachScene} state={state} contentIndex={contentIndex} onEvent={onSceneEvent} entryOpen={entryOpen} />
               </Suspense>
             </SceneBoundary>
           </section>

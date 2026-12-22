@@ -23,4 +23,4 @@ try {
     console.log(item.id, Buffer.from(webp, 'base64').length, 'bytes')
   }
   if (b.errors.length) console.log('errors', b.errors)
-} finally { b.close() }
+} finally { await b.close() }

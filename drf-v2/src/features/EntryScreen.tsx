@@ -24,6 +24,56 @@ type EntryPhase = 'arming' | 'ready' | 'launching'
 
 const LIGHT_SLOTS = [1, 2, 3, 4, 5] as const
 
+/**
+ * Camada de arrancada. Com `warmupStep` (luzes já acesas), é uma cópia praticamente invisível montada só durante as
+ * luzes vermelhas, para o Chrome compilar blur, máscara e perspectiva antes do clique (M37). Um grupo de efeitos por
+ * luz, para não somar tudo numa pausa só. Sem os atributos data-entry-* da camada real.
+ */
+function LaunchLayer({ warmupStep }: Readonly<{ warmupStep?: number }>) {
+  const warmup = warmupStep !== undefined
+  const active = warmup ? undefined : 'active'
+  const shows = (step: number) => !warmup || warmupStep >= step
+  return (
+    <div className={warmup ? 'drf-entry-launch-layer drf-entry-warmup' : 'drf-entry-launch-layer'} data-entry-launch={active} aria-hidden="true">
+      {/* Verde da largada: só na cópia; o real vive no fundo. */}
+      {warmup && <><div className="drf-entry-wash drf-entry-wash-green" /><div className="drf-entry-green-flare" /></>}
+      {shows(2) && <div className="drf-entry-road-stage" data-entry-road={active}>
+        <div className="drf-entry-road-plane">
+          <div className="drf-entry-road-surface">
+            <span className="drf-road-edge drf-road-edge-left" />
+            <span className="drf-road-edge drf-road-edge-right" />
+            <span className="drf-road-dash-track drf-road-dash-left" />
+            <span className="drf-road-dash-track drf-road-dash-center" />
+            <span className="drf-road-dash-track drf-road-dash-right" />
+            <span className="drf-road-bars" />
+          </div>
+        </div>
+      </div>}
+
+      {shows(3) && <div className="drf-entry-chase-lane">
+        <div className="drf-entry-car-wrap" data-entry-car={warmup ? undefined : 'drf01'} data-car-view={warmup ? undefined : 'rear'}>
+          {shows(4) && <div className="drf-entry-rear-trail" data-entry-trail={active}>
+            <span className="drf-entry-rear-ground-glow" />
+            <span className="drf-entry-rear-core-jet" />
+            <span className="drf-entry-rear-wake drf-entry-rear-wake-left" />
+            <span className="drf-entry-rear-wake drf-entry-rear-wake-right" />
+            <span className="drf-entry-rear-rain-streak" />
+          </div>}
+          <img
+            src={drf01RearUrl}
+            alt=""
+            className="drf-entry-car"
+            width={360}
+            height={201}
+            decoding="sync"
+            draggable={false}
+          />
+        </div>
+      </div>}
+    </div>
+  )
+}
+
 export function EntryScreen({ locale, profileName, reducedMotion, onChoose }: EntryScreenProps) {
   const t = entryLabels[locale]
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -274,43 +324,8 @@ export function EntryScreen({ locale, profileName, reducedMotion, onChoose }: En
         </div>
       </div>
 
-      {launchCarActive && (
-        <div className="drf-entry-launch-layer" data-entry-launch="active" aria-hidden="true">
-          <div className="drf-entry-road-stage" data-entry-road="active">
-            <div className="drf-entry-road-plane">
-              <div className="drf-entry-road-surface">
-                <span className="drf-road-edge drf-road-edge-left" />
-                <span className="drf-road-edge drf-road-edge-right" />
-                <span className="drf-road-dash-track drf-road-dash-left" />
-                <span className="drf-road-dash-track drf-road-dash-center" />
-                <span className="drf-road-dash-track drf-road-dash-right" />
-                <span className="drf-road-bars" />
-              </div>
-            </div>
-          </div>
-
-          <div className="drf-entry-chase-lane">
-            <div className="drf-entry-car-wrap" data-entry-car="drf01" data-car-view="rear">
-              <div className="drf-entry-rear-trail" data-entry-trail="active">
-                <span className="drf-entry-rear-ground-glow" />
-                <span className="drf-entry-rear-core-jet" />
-                <span className="drf-entry-rear-wake drf-entry-rear-wake-left" />
-                <span className="drf-entry-rear-wake drf-entry-rear-wake-right" />
-                <span className="drf-entry-rear-rain-streak" />
-              </div>
-              <img
-                src={drf01RearUrl}
-                alt=""
-                className="drf-entry-car"
-                width={360}
-                height={201}
-                decoding="sync"
-                draggable={false}
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      {phase === 'arming' && redLights > 0 && !effectiveReducedMotion && <LaunchLayer warmupStep={redLights} />}
+      {launchCarActive && <LaunchLayer />}
 
       <div className="drf-entry-veil" aria-hidden="true" />
     </div>

@@ -2,10 +2,10 @@
 // Usage: node tests/quality-measure.harness.mjs <base-url> <out-dir> [chrome-path]
 // For each viewport × quality level: preload the saved level in localStorage, open the page, wait for the scene,
 // read the renderer counters the scene publishes on the canvas dataset, then sample frame pacing for 4 s.
-import { spawn } from 'node:child_process'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { launchChrome } from './chromeProcess.mjs'
 
 const base = process.argv[2] ?? 'http://127.0.0.1:5175/'
 const out = process.argv[3] ?? join(tmpdir(), 'drf-quality-measure')
@@ -20,16 +20,9 @@ const viewports = [
 const sleep = ms => new Promise(done => setTimeout(done, ms))
 
 await mkdir(out, { recursive: true })
-const profile = await mkdtemp(join(tmpdir(), 'drf-quality-browser-'))
-const chrome = spawn(chromePath, ['--headless=new', '--no-first-run', '--no-default-browser-check',
-  '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
+const { endpoint, close } = await launchChrome({ chromePath })
 const results = [], errors = []
 try {
-  const endpoint = await new Promise((done, reject) => {
-    const timeout = setTimeout(() => reject(new Error('Chrome startup timed out')), 10000)
-    let output = ''
-    chrome.stderr.on('data', data => { output += data; const m = output.match(/DevTools listening on (ws:\/\/[^\s]+)/); if (m) { clearTimeout(timeout); done(m[1]) } })
-  })
   const socket = new WebSocket(endpoint)
   await new Promise((done, reject) => { socket.addEventListener('open', done, { once: true }); socket.addEventListener('error', reject, { once: true }) })
   let nextId = 0, sessionId
@@ -91,9 +84,7 @@ try {
   results.unshift({ gpu: await evaluate('(() => { const g = document.createElement("canvas").getContext("webgl2"), e = g?.getExtension("WEBGL_debug_renderer_info"); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "unknown" })()') })
   socket.close()
 } finally {
-  if (chrome.exitCode === null) chrome.kill()
-  await sleep(500)
-  await rm(profile, { recursive: true, force: true }).catch(() => {})
+  await close()
 }
 await writeFile(join(out, 'measurements.json'), JSON.stringify({ base, date: new Date().toISOString(), results, errors }, null, 2))
 console.log(JSON.stringify({ out, errors }))

@@ -73,6 +73,6 @@ test('M34: Horta card and dossier omit pending badge and empty limitations secti
     }
     assert.deepEqual(browser.errors, [], 'no console or network errors')
   } finally {
-    browser.close()
+    await browser.close()
   }
 })

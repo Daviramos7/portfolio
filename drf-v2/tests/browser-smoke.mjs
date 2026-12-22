@@ -2,13 +2,13 @@
 // Usage: node tests/browser-smoke.mjs [URL] [Chrome path]
 // Optional: DRF_SCREENSHOT_DIR chooses where visual evidence is saved.
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { framings, hotspotVolumes } from '../src/scene/camera/framing.ts'
 import { portfolioContent } from '../src/content/portfolio.ts'
+import { launchChrome } from './chromeProcess.mjs'
 
 const base = process.argv[2] ?? 'http://127.0.0.1:5173/'
 const chromePath = process.argv[3] ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
@@ -22,28 +22,13 @@ const sceneMeasures = []
 const fonts = new Map()
 
 async function runBrowser(disableWebGL) {
-  const profile = await mkdtemp(join(tmpdir(), 'drf-integrated-browser-'))
-  const chrome = spawn(chromePath, [
-    '--headless=new', '--no-first-run', '--no-default-browser-check',
-    ...(disableWebGL ? ['--disable-webgl'] : []),
-    '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank',
-  ], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
+  const { endpoint, close } = await launchChrome({ chromePath, args: disableWebGL ? ['--disable-webgl'] : [] })
   let socket, sessionId
   let nextId = 0
   const pending = new Map()
   const errors = []
   const networkErrors = []
   try {
-    const endpoint = await new Promise((done, reject) => {
-      const timeout = setTimeout(() => reject(new Error('Chrome startup timed out')), 10000)
-      let output = ''
-      chrome.on('error', error => { clearTimeout(timeout); reject(error) })
-      chrome.stderr.on('data', data => {
-        output += data
-        const match = output.match(/DevTools listening on (ws:\/\/[^\s]+)/)
-        if (match) { clearTimeout(timeout); done(match[1]) }
-      })
-    })
     socket = new WebSocket(endpoint)
     await new Promise((done, reject) => {
       socket.addEventListener('open', done, { once: true })
@@ -444,18 +429,10 @@ async function runBrowser(disableWebGL) {
     }
     assert.deepEqual(errors, [], 'Critical browser console errors')
     assert.deepEqual(networkErrors, [], 'Failed network requests')
-    await command('Browser.close', {}, false)
   } finally {
     socket?.close()
     for (const request of pending.values()) clearTimeout(request.timeout)
-    if (chrome.exitCode === null) {
-      await Promise.race([new Promise(done => chrome.once('exit', done)), new Promise(done => setTimeout(done, 1000))])
-      if (chrome.exitCode === null) chrome.kill()
-    }
-    // Only the absolute, bounded temporary Chrome profile created by this run.
-    if (dirname(resolve(profile)) === resolve(tmpdir()) && basename(profile).startsWith('drf-integrated-browser-')) {
-      await rm(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 })
-    }
+    await close()
   }
 }
 

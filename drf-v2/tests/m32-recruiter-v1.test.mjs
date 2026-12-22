@@ -229,6 +229,6 @@ test('M32: Recruiter Mode word budget <= 350 (PT/EN), V1 structure, keyboard det
 
     assert.deepEqual(browser.errors, [], 'no console or network errors')
   } finally {
-    browser.close()
+    await browser.close()
   }
 })

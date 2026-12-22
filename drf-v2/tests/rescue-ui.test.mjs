@@ -1,16 +1,14 @@
 // Directed rescue UI smoke: installed Chrome + native CDP. Preview required.
-import { spawn } from 'node:child_process'
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { portfolioContent } from '../src/content/portfolio.ts'
 import { cdpCommandTimeoutMs } from './cdpBrowser.mjs' // fila 26: shared transport limit (see cdpBrowser.mjs)
+import { launchChrome } from './chromeProcess.mjs'
 
 // Run with compiled preview on 5175; override URL/Chrome/evidence directory via env.
 const base = process.env.DRF_RESCUE_URL ?? 'http://127.0.0.1:5175/'
-const chromePath = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const profile = await mkdtemp(join(tmpdir(), 'drf-foundation-'))
-const chrome = spawn(chromePath, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
+const { endpoint, close } = await launchChrome()
 let socket
 const pending = new Map()
 let nextId = 0
@@ -20,16 +18,6 @@ const errors = []
 const checks = []
 
 try {
-  const endpoint = await new Promise((done, reject) => {
-    const timeout = setTimeout(() => reject(new Error('Chrome startup timed out')), 10000)
-    let output = ''
-    chrome.on('error', error => { clearTimeout(timeout); reject(error) })
-    chrome.stderr.on('data', data => {
-      output += data
-      const match = output.match(/DevTools listening on (ws:\/\/[^\s]+)/)
-      if (match) { clearTimeout(timeout); done(match[1]) }
-    })
-  })
   socket = new WebSocket(endpoint)
   await new Promise((done, reject) => { socket.addEventListener('open', done, { once: true }); socket.addEventListener('error', reject, { once: true }) })
   socket.addEventListener('message', event => {
@@ -173,4 +161,4 @@ try {
   // Restore English motion control for the existing fallback check below.
   await pointer(':is(.drf-motion-control,.drf-hud-menu) > summary')
   assert(await evaluate(`document.querySelector("input[value=cinematic]").parentElement.textContent.includes("Cinematic")`), 'English motion label');await command('Page.addScriptToEvaluateOnNewDocument', {source: 'const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/i.test(type)?null:original.call(this,type,...args)}'});await load('/?lang=en&mode=immersive#strategy-room');await waitFor(`document.querySelector(".drf-ui").dataset.reducedMotion === "true"`);await evaluate(`document.querySelector("#drf-inspect").click();true`);await waitFor(`!!document.querySelector("#drf-reading-title")`);assert(await evaluate(`document.querySelector("#drf-reading-title").textContent.length>0`),'HTML reading without WebGL');await shot('p1-after-fallback-strategy-320');assert(await evaluate("document.querySelector('[data-scene-root]').dataset.sceneStatus === 'unavailable' && document.querySelector('#drf-ambient-toggle').disabled && document.querySelector('#drf-ambient-toggle').textContent.includes('Scene unavailable')"),'ambient unavailable is honest');await writeFile(directory+'p1-directed-results.json',JSON.stringify({checks,errors},null,2));assert(errors.length===0,'no console/network errors');console.log(JSON.stringify({checks,errors,directory},null,2));
-}finally{socket?.close();chrome.kill()}
+}finally{socket?.close(); await close()}

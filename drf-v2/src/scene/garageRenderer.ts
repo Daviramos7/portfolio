@@ -32,6 +32,55 @@ export function clampHeroTooltip(button: {left:number;top:number;width:number;he
   }
 }
 
+// M37: longest wait for parallel shader linking; past it the first frame is drawn the old, blocking way.
+export const firstFrameCompileLimitMs = 8000
+
+/**
+ * M37: holds the first draw until every shader program is linked, so the driver links them in parallel instead of
+ * blocking the main thread. `pass()` is asked by each animation frame; when it answers true the caller draws in that
+ * same frame, so nothing can land between the check and the draw.
+ * `compile` prepares the scene as it is now (already linked programs come from the cache) and settles when three.js
+ * thinks they are ready; it returns null when the browser cannot link in parallel. `linked` checks all programs:
+ * three.js only follows the last variant of a material shared by different kinds of mesh.
+ */
+export function createFirstFrameGate({ compile, linked, requestFrame, limitMs = firstFrameCompileLimitMs }: {
+  compile: () => Promise<unknown> | null
+  linked: () => boolean
+  requestFrame: () => void
+  limitMs?: number
+}) {
+  let phase: 'idle' | 'waiting' | 'open' = 'idle'
+  let timer: ReturnType<typeof setTimeout> | null = null
+  function open() {
+    phase = 'open'
+    if (timer !== null) clearTimeout(timer)
+    timer = null
+  }
+  function settle(failed: boolean) {
+    if (phase !== 'waiting') return
+    if (failed) open(); else phase = 'idle'
+    requestFrame()
+  }
+  return {
+    pass() {
+      if (phase !== 'idle') return phase === 'open'
+      // One deadline for the whole wait, however many times the scene changes meanwhile.
+      if (timer === null) timer = setTimeout(() => { open(); requestFrame() }, limitMs)
+      phase = 'waiting'
+      try {
+        const compiling = compile()
+        if (compiling) {
+          compiling.then(() => settle(false), () => settle(true))
+          if (!linked()) return false
+        }
+      } catch { /* The draw below compiles on its own; a real failure there is reported as today. */ }
+      open()
+      return true
+    },
+    dispose: open,
+  }
+}
+
 type Transition = {
   sequence: number
   elapsedMs: number
@@ -42,12 +91,15 @@ type Transition = {
 }
 export type GarageRenderer = SceneHandle & {
   update: (state: ExperienceState, contentIndex: SceneProps['contentIndex']) => void
+  /** M36: easter egg files wait while the entry screen covers the scene. */
+  setEntryOpen: (open: boolean) => void
   dispose: () => void
 }
 
 export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event: SceneEvent) => void, config: TracksideConfig = {}): GarageRenderer {
   let renderer: WebGLRenderer | null = null
   let resizeObserver: ResizeObserver | null = null
+  let propsChanged = () => {}
   let disposed = false, failed = false, ready = false
   let frameId: number | null = null
   let state: ExperienceState | null = null
@@ -59,6 +111,13 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
   let environmentTarget: WebGLRenderTarget | null = null
   let lastTimestamp: number | null = null, lastRenderedAt = 0, loopRenderedAt: number | null = null, ambientTimeMs = 0
   let mobileFrame = false, invalidated = true
+  // The first draw used to link every program synchronously (~4 s blocked on ANGLE/D3D11). Asked from render(), after
+  // update() applied the final lights, shadow, quality and camera; environment and fog are set at creation.
+  const firstFrame = createFirstFrameGate({
+    compile: () => renderer?.extensions.has('KHR_parallel_shader_compile') ? renderer.compileAsync(scene, camera) : null,
+    linked: () => (renderer?.info.programs ?? []).every(program => (program as unknown as { isReady: () => boolean }).isReady()),
+    requestFrame: () => requestFrame(),
+  })
   let renderedFrames = 0
   const dprGovernor = createDprGovernor(() => window.devicePixelRatio)
   const scheduler = createPassScheduler({ initialIntervalMs: [5000, 8000], ...config })
@@ -251,6 +310,7 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
     if (disposed) return
     disposed = true
     cancelFrame()
+    firstFrame.dispose()
     transition = null
     lastTimestamp = null; loopRenderedAt = null
     resizeObserver?.disconnect()
@@ -378,6 +438,7 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
   function render(nowMs: number) {
     frameId = null
     if (!renderer || !state || !active()) return
+    if (!firstFrame.pass()) return
     try {
       // This RAF timestamp is the only future Trackside monotonic clock as well.
       const delta = lastTimestamp === null ? 0 : Math.max(0, Math.min(100, nowMs - lastTimestamp))
@@ -570,7 +631,7 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
     const context = canvas.getContext('webgl2', { alpha: false, antialias: msaa, powerPreference: 'low-power' })
     if (!context) {
       fail('unavailable')
-      return { update: () => {}, dispose, requestAudioFromGesture, muteAudio, setAudioVolume }
+      return { update: () => {}, setEntryOpen: () => {}, dispose, requestAudioFromGesture, muteAudio, setAudioVolume }
     }
     window.addEventListener(carInspectCommandEvent, onInspectCommand)
     canvas.addEventListener('webglcontextlost', contextLost)
@@ -621,7 +682,7 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
     // M16 fila 19: deferred past the first frame (rAF, then a fresh task) so start-up stays one task shorter.
     const props = garage
     // New casters (helmet stand, scarf) and late models refresh the manual shadow map once when they land.
-    const propsChanged = () => { if (disposed || !renderer) return; if (state?.quality === 'balanced') renderer.shadowMap.needsUpdate = true; invalidated = true; requestFrame() }
+    propsChanged = () => { if (disposed || !renderer) return; if (state?.quality === 'balanced') renderer.shadowMap.needsUpdate = true; invalidated = true; requestFrame() }
     requestAnimationFrame(()=>setTimeout(()=>{if(disposed)return;const loading=props.loadProps();propsChanged();void loading.then(propsChanged)},0))
     resources.batch(opening.track)
     // M16 4b: boxes, circuit dressing and horizon are built instanced/merged, so they skip the generic batcher.
@@ -649,6 +710,11 @@ export function createGarageRenderer(canvas: HTMLCanvasElement, onEvent: (event:
 
   return {
     requestAudioFromGesture, muteAudio, setAudioVolume,
+    setEntryOpen(open) {
+      if (disposed || failed || !garage) return
+      const loading = garage.holdEasterEggs(open)
+      if (!open) void loading.then(propsChanged)
+    },
     update(nextState, index) {
       if (disposed || failed || !renderer || !garage) return
       // An old delivery must never supersede a newer camera request.

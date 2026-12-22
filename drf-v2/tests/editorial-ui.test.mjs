@@ -1,16 +1,13 @@
 // Mission 11 visible programme context: installed Chrome + native CDP.
-import { spawn } from 'node:child_process'
-import { mkdtemp, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { cvUrlFor, portfolioContent, technologyLabel } from '../src/content/portfolio.ts'
 import { cdpCommandTimeoutMs } from './cdpBrowser.mjs' // fila 26: shared transport limit (see cdpBrowser.mjs)
+import { launchChrome } from './chromeProcess.mjs'
 
 // Run with compiled preview on 5175; override URL/Chrome/evidence directory via env.
 const base = process.env.DRF_EDITORIAL_URL ?? 'http://127.0.0.1:5175/'
-const chromePath = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const profile = await mkdtemp(join(tmpdir(), 'drf-foundation-'))
-const chrome = spawn(chromePath, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
+const { endpoint, close } = await launchChrome()
 let socket
 const pending = new Map()
 let nextId = 0
@@ -19,16 +16,6 @@ const errors = []
 const checks = []
 
 try {
-  const endpoint = await new Promise((done, reject) => {
-    const timeout = setTimeout(() => reject(new Error('Chrome startup timed out')), 10000)
-    let output = ''
-    chrome.on('error', error => { clearTimeout(timeout); reject(error) })
-    chrome.stderr.on('data', data => {
-      output += data
-      const match = output.match(/DevTools listening on (ws:\/\/[^\s]+)/)
-      if (match) { clearTimeout(timeout); done(match[1]) }
-    })
-  })
   socket = new WebSocket(endpoint)
   await new Promise((done, reject) => { socket.addEventListener('open', done, { once: true }); socket.addEventListener('error', reject, { once: true }) })
   socket.addEventListener('message', event => {
@@ -161,4 +148,4 @@ try {
     await writeFile(directory+'/results.json',JSON.stringify({checks,errors,diagnostic,samples},null,2))
     console.log(JSON.stringify({checks:checks.length,errors,directory},null,2))
   }
-} finally {socket?.close();chrome.kill()}
+} finally {socket?.close(); await close()}

@@ -303,6 +303,6 @@ test('Browser a11y & UI cyan: skip link focus, >=44px targets, heading hierarchy
 
     assert.deepEqual(browser.errors, [], 'no console or network errors')
   } finally {
-    browser.close()
+    await browser.close()
   }
 })

@@ -521,6 +521,6 @@ test('DRF-01 inspection in browser: click, hover, orbit/zoom limits, Escape, but
 
     assert.deepEqual(b.errors, [], 'no console or network errors')
   } finally {
-    b.close()
+    await b.close()
   }
 })

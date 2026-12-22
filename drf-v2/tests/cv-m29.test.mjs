@@ -110,6 +110,6 @@ test('CV button is visible across all 5 stations at 1440, 390 and 320 with corre
 
     assert.deepEqual(browser.errors, [], 'no console or network errors')
   } finally {
-    browser.close()
+    await browser.close()
   }
 })

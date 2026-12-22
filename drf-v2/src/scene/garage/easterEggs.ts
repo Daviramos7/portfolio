@@ -313,6 +313,9 @@ export function createEasterEggs(r: Resources, dependencies?: Parameters<typeof 
   // the textured shader program never stack onto the scene's first frames.
   let quality: Quality | null = null, showAll = false, base: string | null = null, queue: Promise<void> = Promise.resolve()
   let started = false, selectionDone = false
+  // M36: while the entry screen is open nothing is requested; dispose() ends a pending pause without loading.
+  let held = false, disposed = false, endPause: (() => void) | null = null
+  const stopped = () => held || disposed
   const framed = new Set<ZoneId>()
   function applyVisibility() {
     if (quality === null) return
@@ -320,15 +323,20 @@ export function createEasterEggs(r: Resources, dependencies?: Parameters<typeof 
   }
   const wantedNow = ({ spec }: Lease) => spec.tier === 'all' || (showAll && selectionDone && (quality === 'balanced' || framed.has(spec.zone)))
   function sync() {
-    if (base === null || quality === null) return Promise.resolve()
+    if (base === null || quality === null || stopped()) return Promise.resolve()
     const from = base
     // One file at a time with a macrotask between them: parsing never stacks into one long task.
-    const wait = (ms = 0) => new Promise<void>(resolve => setTimeout(resolve, ms))
-    const loadWanted = async () => { for (const entry of leases.filter(wantedNow)) { await entry.lease.load(new URL(quality === 'low' ? entry.spec.lightUrl ?? entry.spec.url : entry.spec.url, from).href); await wait() } }
+    const wait = (ms = 0) => new Promise<void>(resolve => {
+      if (disposed) { resolve(); return }
+      const timer = setTimeout(() => { endPause = null; resolve() }, ms)
+      endPause = () => { clearTimeout(timer); endPause = null; resolve() }
+    })
+    const loadWanted = async () => { for (const entry of leases.filter(wantedNow)) { if (stopped()) return; await entry.lease.load(new URL(quality === 'low' ? entry.spec.lightUrl ?? entry.spec.url : entry.spec.url, from).href); await wait() } }
     queue = queue.then(async () => {
+      if (stopped()) return
       if (!started) { started = true; await wait(startDelayMs) }
       await loadWanted()
-      if (!selectionDone) { if (showAll) await wait(restDelayMs); selectionDone = true; await loadWanted() }
+      if (!selectionDone && !stopped()) { if (showAll) await wait(restDelayMs); if (stopped()) return; selectionDone = true; await loadWanted() }
     })
     return queue
   }
@@ -345,6 +353,11 @@ export function createEasterEggs(r: Resources, dependencies?: Parameters<typeof 
       if (framed.has(zone)) return queue
       framed.add(zone); return sync()
     },
+    /** Hold (entry screen open) or release the queue; the usual start-up pauses run after the release. */
+    setHeld(next: boolean) {
+      if (held === next) return queue
+      held = next; return sync()
+    },
     setMobile(nextMobile: boolean) {
       if (mobile === nextMobile) return
       mobile = nextMobile
@@ -355,7 +368,7 @@ export function createEasterEggs(r: Resources, dependencies?: Parameters<typeof 
       if (!built) { built = true; build(); applyVisibility() }
       base = from; return sync()
     },
-    dispose() { for (const { lease } of leases) lease.dispose() },
+    dispose() { disposed = true; endPause?.(); for (const { lease } of leases) lease.dispose() },
     get status() { return Object.fromEntries(leases.map(({ spec, lease }) => [spec.id, lease.status])) },
   }
 }

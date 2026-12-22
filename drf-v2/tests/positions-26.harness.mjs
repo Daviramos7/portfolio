@@ -105,7 +105,7 @@ try {
     }
   }
   if (browser.errors.length) console.error('browser errors:', browser.errors)
-} finally { browser.close(); eggs.dispose(); r.dispose() }
+} finally { await browser.close(); eggs.dispose(); r.dispose() }
 await writeFile(new URL('medidas.json', out), JSON.stringify(rows, null, 1))
 await writeFile(new URL('hud.json', out), JSON.stringify(hud))
 const flag = row => row.inFrame < .95 ? 'FORA' : row.covered > .25 ? 'COBERTO' : row.width === 390 && row.px < 40 ? 'PEQUENO' : 'ok'

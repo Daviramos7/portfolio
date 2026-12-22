@@ -79,6 +79,6 @@ test('M33: Recruiter card summaries fit in <= 2 lines at 1440 (PT/EN) and Horta 
     }
     assert.deepEqual(browser.errors, [], 'no console or network errors')
   } finally {
-    browser.close()
+    await browser.close()
   }
 })

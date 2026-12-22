@@ -865,7 +865,7 @@ test('entry screen in browser: start lights, green launch with DRF-01 silhouette
 
     assert.deepEqual(browser.errors, [], 'no console or network errors in main flow')
   } finally {
-    browser.close()
+    await browser.close()
   }
 
   // 9. Storage bloqueado no navegador real: nunca quebra, mostra a tela, clicar faz verde + arrancada -> Recruiter sem erros.
@@ -887,6 +887,6 @@ test('entry screen in browser: start lights, green launch with DRF-01 silhouette
     assert.equal(blockedLaunch.destinationMode, 'recruiter')
     assert.deepEqual(blockedBrowser.errors, [], 'blocked storage produces zero console errors')
   } finally {
-    blockedBrowser.close()
+    await blockedBrowser.close()
   }
 })
