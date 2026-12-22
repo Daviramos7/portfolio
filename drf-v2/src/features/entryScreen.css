@@ -501,6 +501,18 @@
   overflow: hidden;
 }
 
+/* M37: cópia de aquecimento. Opacidade zero, display ou visibility fariam o Chrome pular a rasterização;
+   0.0015 fica abaixo de meio nível de cor em 8 bits. */
+.drf-entry-warmup {
+  z-index: 0;
+  opacity: 0.0015;
+}
+
+.drf-entry-warmup .drf-entry-wash-green,
+.drf-entry-warmup .drf-entry-green-flare {
+  opacity: 1;
+}
+
 /* Plano da pista em perspectiva CSS 3D com ponto de fuga sob o pórtico */
 .drf-entry-road-stage {
   position: absolute;
