@@ -214,7 +214,7 @@ test('keeps procedural DRF-01 while loading and stays on fallback when loading f
     parse: parseNoImg,
   })
   assert.equal(car.status, 'fallback')
-  assert.ok(car.root.getObjectByName('DRF-01-original-refined-prototype'))
+  assert.equal(car.root.getObjectByName('DRF-01-original-refined-prototype'), undefined)
   applyTyreDetail(r, car.root)
   car.keepFallbackDynamic()
   r.batch(car.root)
@@ -222,7 +222,7 @@ test('keeps procedural DRF-01 while loading and stays on fallback when loading f
 
   const loading = car.load('http://local/')
   assert.equal(car.status, 'loading')
-  assert.ok(car.root.getObjectByName('DRF-01-original-refined-prototype'), 'procedural remains visible during load')
+  assert.equal(car.root.getObjectByName('DRF-01-original-refined-prototype'), undefined, 'procedural stays detached during normal load')
   releaseBytes(showBytes)
   await loading
   assert.equal(car.status, 'loaded')

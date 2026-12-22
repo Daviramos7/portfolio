@@ -255,6 +255,7 @@ export function createGarage(r: Resources) {
     // Called after the first frame: tyre surfaces, easter eggs and prop files never weigh on start-up.
     loadProps:()=>{
       applyTyreDetail(r,garage)
+      applyTyreDetail(r,car.fallback) // fallback fica fora da cena ate o GLB falhar ou atrasar
       car.keepFallbackDynamic()
       const loading=Promise.all([car.load(),personal.loadModels(),eggs.load()]).then(()=>undefined)
       // Second pass of the static batcher: only the late, non-dynamic pieces (tyres, sidewalls, paper, scarf,

@@ -18,6 +18,7 @@ export const drf01Placement = {
   rotationY: -Math.PI / 2,
   scale: 1.05,
   maxBytes: 2 * 1024 * 1024,
+  fallbackDelayMs: 8000,
   variants: {
     show: {
       url: 'models/car/drf01-show-r3.glb',
@@ -60,7 +61,11 @@ export function createCarModelByteCache(fetcher: typeof fetch = fetch, maxBytes:
 }
 
 const defaultCarBytes = createCarModelByteCache()
-export type CarModelDependencies = { bytes: (url: string) => Promise<ArrayBuffer>; parse: (bytes: ArrayBuffer) => Promise<Group> }
+export type CarModelDependencies = {
+  bytes: (url: string) => Promise<ArrayBuffer>
+  parse: (bytes: ArrayBuffer) => Promise<Group>
+  fallbackDelayMs?: number
+}
 
 export function carVariantForQuality(quality: Quality, level: QualityLevel = quality === 'low' ? 'light' : 'max'): CarModelVariant {
   return quality === 'low' && level !== 'high' && level !== 'max' ? 'leve' : 'show'
@@ -124,7 +129,7 @@ export function createDRF01Assembly(r: Resources, dependencies: CarModelDependen
   const fallback = createDRF01(r)
   const keepFallbackDynamic = () => { fallback.traverse(object => { object.userData.dynamic = true }) }
   keepFallbackDynamic()
-  root.add(fallback)
+  const fallbackDelayMs = dependencies.fallbackDelayMs ?? drf01Placement.fallbackDelayMs
 
   const finish = createCarFinishMaterials(r)
   const rimAccentGeometry = r.geometry(new TorusGeometry(0.226, 0.0085, 6, 32))
@@ -147,6 +152,21 @@ export function createDRF01Assembly(r: Resources, dependencies: CarModelDependen
   let base: string | null = null
   let disposed = false
   let inFlight: Promise<void> | null = null
+  let fallbackTimer: ReturnType<typeof setTimeout> | null = null
+
+  function clearFallbackTimer() {
+    if (fallbackTimer === null) return
+    clearTimeout(fallbackTimer)
+    fallbackTimer = null
+  }
+
+  function armFallbackTimer() {
+    if (disposed || activeLease || fallback.parent || fallbackTimer !== null) return
+    fallbackTimer = setTimeout(() => {
+      fallbackTimer = null
+      if (!disposed && !activeLease && !fallback.parent) root.add(fallback)
+    }, fallbackDelayMs)
+  }
 
   function createRimAccents() {
     const mesh = new InstancedMesh(rimAccentGeometry, finish.rimAccent, rimAccentCoords.length)
@@ -218,6 +238,7 @@ export function createDRF01Assembly(r: Resources, dependencies: CarModelDependen
     if (target === activeVariant && activeLease?.status === 'loaded') return Promise.resolve()
     const spec = drf01Placement.variants[target]
     const lease = createPropModelLease(model => {
+      clearFallbackTimer()
       const prepared = prepareCarModel(model, target)
       disposeRimAccents()
       activeLease?.dispose()
@@ -231,6 +252,7 @@ export function createDRF01Assembly(r: Resources, dependencies: CarModelDependen
     return lease.load(new URL(spec.url, from).href).then(() => {
       if (pendingLease === lease) pendingLease = null
       if (lease.status !== 'loaded') {
+        clearFallbackTimer()
         lease.dispose()
         if (!disposed && !activeLease && !fallback.parent) root.add(fallback)
       }
@@ -261,11 +283,13 @@ export function createDRF01Assembly(r: Resources, dependencies: CarModelDependen
     },
     load(from = document.baseURI) {
       base = from
+      armFallbackTimer()
       return sync()
     },
     dispose() {
       if (disposed) return
       disposed = true
+      clearFallbackTimer()
       disposeRimAccents()
       pendingLease?.dispose()
       pendingLease = null
