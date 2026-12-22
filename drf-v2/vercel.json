@@ -1,1 +1,8 @@
-{ "framework": "vite" }
+{
+  "framework": "vite",
+  "redirects": [
+    { "source": "/cv/Davi-Ramos-Ferreira-public-2026.pdf", "destination": "/cv/Davi-Ramos-Ferreira-CV.pdf", "permanent": false },
+    { "source": "/cv/Davi-Ramos-Ferreira-public-2026-en.pdf", "destination": "/cv/Davi-Ramos-Ferreira-CV-EN.pdf", "permanent": false },
+    { "source": "/curriculo/:arquivo*", "destination": "/cv/Davi-Ramos-Ferreira-CV.pdf", "permanent": false }
+  ]
+}

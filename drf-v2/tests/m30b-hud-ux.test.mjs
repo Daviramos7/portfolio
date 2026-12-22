@@ -116,7 +116,7 @@ test('M30b: brand, gear panel, language, grouped Collection/?, equal CV/Recruite
           // Mobile: Menu label same in 390 and 320, compact CV & Recruiter both visible in top bar with same height (±1px),
           // correct PT/EN CV href + download + aria-label, menu does not overlap showcase,
           // gear section has 4 controls with audio OFF, and menu closes when opening Collection and How to navigate.
-          const expectedCvHref = locale === 'pt' ? '/cv/Davi-Ramos-Ferreira-public-2026.pdf' : '/cv/Davi-Ramos-Ferreira-public-2026-en.pdf'
+          const expectedCvHref = locale === 'pt' ? '/cv/Davi-Ramos-Ferreira-CV.pdf' : '/cv/Davi-Ramos-Ferreira-CV-EN.pdf'
           const expectedCvAria = locale === 'pt' ? 'Baixar currículo (PDF)' : 'Download résumé (PDF)'
           const topMobile = await browser.evaluate(`(() => {
             const summary = document.querySelector('.drf-hud-menu > summary')

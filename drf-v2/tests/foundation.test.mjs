@@ -53,7 +53,7 @@ test('catalogue preserves eight bilingual records and scoped execution evidence'
   assert.deepEqual(horta.metricIds, [])
   assert.equal(portfolioContent.experiences[0].start, '2026-02')
   assert.equal(portfolioContent.experiences[0].isCurrent, true)
-  assert.equal(portfolioContent.profile.cvUrl, '/cv/Davi-Ramos-Ferreira-public-2026.pdf')
+  assert.equal(portfolioContent.profile.cvUrl, '/cv/Davi-Ramos-Ferreira-CV.pdf')
 })
 
 test('content boundary rejects broken references, metric ownership and non-finite values', () => {

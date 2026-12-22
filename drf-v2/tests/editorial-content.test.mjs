@@ -10,7 +10,7 @@ test('owner-confirmed contact and education are bilingual and public CV stays un
   assert.deepEqual(profile.contactLinks.find(link => link.id === 'email'), { id: 'email', label: { pt: 'E-mail', en: 'Email' }, url: 'mailto:daviramoswork@gmail.com' })
   assert.match(profile.education[0].pt, /6º período.*dezembro de 2027/)
   assert.match(profile.education[0].en, /6th semester.*December 2027/)
-  assert.equal(profile.cvUrl, '/cv/Davi-Ramos-Ferreira-public-2026.pdf')
+  assert.equal(profile.cvUrl, '/cv/Davi-Ramos-Ferreira-CV.pdf')
 })
 
 test('audited and rewritten cases retain useful detail, bounded claims and unknown contribution', () => {
