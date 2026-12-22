@@ -8,8 +8,8 @@ import { easterEggModels, mobileEggPositions } from '../src/scene/garage/easterE
 import { openBrowser } from './cdpBrowser.mjs'
 
 const expectedCv = {
-  pt: '/cv/Davi-Ramos-Ferreira-public-2026.pdf',
-  en: '/cv/Davi-Ramos-Ferreira-public-2026-en.pdf',
+  pt: '/cv/Davi-Ramos-Ferreira-CV.pdf',
+  en: '/cv/Davi-Ramos-Ferreira-CV-EN.pdf',
 }
 const expectedAria = {
   pt: 'Baixar currículo (PDF)',

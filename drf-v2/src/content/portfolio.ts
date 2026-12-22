@@ -46,8 +46,8 @@ const baselineContent: PortfolioContent = {
     education: [text('Ciência da Computação — UNINASSAU, 6º período. Conclusão prevista: dezembro de 2027.', 'Computer Science — UNINASSAU, 6th semester. Expected graduation: December 2027.')],
     interests: [text('Engenharia de dados, automação e desenvolvimento de aplicações.', 'Data engineering, automation, and application development.')],
     // Public CV PDFs (PT/EN, 2026-11-22). Private draft is never published.
-    cvUrl: '/cv/Davi-Ramos-Ferreira-public-2026.pdf',
-    cvUrls: text('/cv/Davi-Ramos-Ferreira-public-2026.pdf', '/cv/Davi-Ramos-Ferreira-public-2026-en.pdf'),
+    cvUrl: '/cv/Davi-Ramos-Ferreira-CV.pdf',
+    cvUrls: text('/cv/Davi-Ramos-Ferreira-CV.pdf', '/cv/Davi-Ramos-Ferreira-CV-EN.pdf'),
     contactLinks: [
       { id: 'github', label: text('GitHub', 'GitHub'), url: github },
       { id: 'linkedin', label: text('LinkedIn', 'LinkedIn'), url: 'https://www.linkedin.com/in/daviramosferreira' },
