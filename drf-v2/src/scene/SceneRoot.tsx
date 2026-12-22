@@ -6,7 +6,7 @@ import type { GarageRenderer } from './garageRenderer.ts'
 import './scene.css'
 import { personalDetailDescriptions } from './garage/personalDetails.ts'
 
-export function SceneRoot({ state, contentIndex, onEvent, ref }: SceneProps & { ref?: Ref<SceneHandle> }) {
+export function SceneRoot({ state, contentIndex, onEvent, entryOpen = false, ref }: SceneProps & { ref?: Ref<SceneHandle> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<GarageRenderer | null>(null)
   useImperativeHandle(ref, () => ({
@@ -26,6 +26,8 @@ export function SceneRoot({ state, contentIndex, onEvent, ref }: SceneProps & { 
     }
   }, [onEvent, state.mode])
 
+  // Before update(): the hold must be in place when the first quality/zone arrives (loading starts a frame later).
+  useEffect(() => { engineRef.current?.setEntryOpen(entryOpen) }, [entryOpen, state.mode, onEvent])
   useEffect(() => { engineRef.current?.update(state, contentIndex) }, [state, contentIndex, onEvent])
 
   // Keyboard/touch navigation stays in ordinary HTML, independently of WebGL.

@@ -132,6 +132,8 @@ export type SceneProps = Readonly<{
     screenLines?: readonly Localized[] // Sanitized presentation strings, never raw datasets.
   }>[]
   onEvent: (event: SceneEvent) => void
+  /** M36: the entry screen covers the scene; easter egg files wait until it closes. Absent = no entry screen. */
+  entryOpen?: boolean
 }>
 export type SceneHandle = {
   requestAudioFromGesture: () => Promise<'on' | 'unavailable'>

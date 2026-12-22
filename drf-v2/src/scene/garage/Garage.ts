@@ -263,7 +263,7 @@ export function createGarage(r: Resources) {
       r.batch(garage);return loading},
     disposeProps:()=>{car.dispose();personal.disposeModels();eggs.dispose()}, easterEggRoot: eggs.root, get handgripStatus(){return personal.handgripStatus},
     get carStatus(){return car.status}, get carVariant(){return car.variant},
-    setQuality:(quality: Quality, level?: QualityLevel)=>Promise.all([car.setQuality(quality, level), eggs.setQuality(quality, level)]).then(()=>undefined), setZone:(zone: ZoneId)=>eggs.setZone(zone), setMobile:(mobile: boolean)=>eggs.setMobile(mobile), get easterEggStatus(){return eggs.status},
+    setQuality:(quality: Quality, level?: QualityLevel)=>Promise.all([car.setQuality(quality, level), eggs.setQuality(quality, level)]).then(()=>undefined), setZone:(zone: ZoneId)=>eggs.setZone(zone), holdEasterEggs:(held: boolean)=>eggs.setHeld(held), setMobile:(mobile: boolean)=>eggs.setMobile(mobile), get easterEggStatus(){return eggs.status},
     setScreenScale:(scale:number)=>screens.forEach(display=>display.setScale(scale)),
     get screenResolution(){return screens[0]?.resolution ?? [0,0]},
     get screenLayouts(){return screens.map(screen=>({zone:screen.object.name.replace('programme-screen-',''),...screen.object.userData.textLayout}))},

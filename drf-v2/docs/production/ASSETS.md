@@ -329,6 +329,12 @@ exportação temporária de teste):
 | `drf01-show-r3` + Draco (`KHR_draco_mesh_compression`, nv. 6) | 417.948 (−70,8%) | 361.695 (−48,5%) | `draco_decoder.wasm` + wrapper (250.876 B) | 18,34 ms só decode (+6,10 ms init WASM) |
 | `drf01-leve-r2.glb` (original, adotado) | 170.580 | 56.336 | 0 B | 1,09 ms |
 
+**Correção (missão 36, 21/12/2026): Meshopt não adotado.** Os 768.660 bytes da linha Meshopt foram reproduzidos
+(export do Blender 5.2) e **têm perda**: o exportador aplica o filtro `EXPONENTIAL` de 12 bits em posição e normal.
+Contra o r3: diferença máxima de 0,98 mm na posição e 0,00103 nas normais, UV igual, 37.018 triângulos iguais e
+31.001 → 31.543 vértices. Sem filtro (sem perda), o melhor resultado medido foi 702.457 → 609.550 bytes
+(−13,2%, gzip-9 e decoder de 7.804 B já somado), abaixo do corte de 25% da missão. O `drf01-show-r3.glb` continua sendo o arquivo servido.
+
 ## Silhueta traseira DRF-01 — `src\assets\drf01-rear.svg` (M31c v2, 21/12/2026)
 
 Origem: **gerada por script** em `drf-v2\tools\extract-drf01-silhouette.mjs` diretamente a partir da malha de
